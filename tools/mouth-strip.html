@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PSD to Mouth Strip</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ff7aa8%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff9f43%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M12 26c6 18 34 18 40 0z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M22 36c4 6 16 6 20 0%22 fill=%22%23ff5d8f%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly studio utility, quick and calm
+   IDEA: a film strip on a light table: frames laid side by side, one playing
+   PICTURE: the live strip preview + the playing mouth, large, at the top of the work area
+   COLOUR and TYPE: lemon yellow field, warm ink, one coral accent; Fredoka titles, Nunito Sans body
+   LAYOUT: drop zone / layers / sequence column beside a big preview; stacks under 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf0,#16130c);--panel:light-dark(#ffffff,#211d13);--ink:light-dark(#2a2214,#f6efdc);--mute:light-dark(#7a6c52,#b3a685);--line:light-dark(#eadfc4,#3a3222);--lemon:#ffd84a;--lemon2:light-dark(#fff1b3,#3d3414);--coral:#ff6b57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,"Nunito Sans",sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--lemon);color:#2a2214;padding:22px max(5vw,16px) 18px}
+.top h1{font-size:clamp(28px,4vw,40px);text-wrap:balance}
+.top p{margin:6px 0 0;max-width:70ch}
+</style>
+<header class="top">
+  <h1>PSD to Mouth Strip</h1>
+  <p>Drop a PSD with one mouth per layer (or per folder). Set the order once, duplicates included, and export a transparent PNG strip with equal-width frames.</p>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;padding:20px max(5vw,16px) 48px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:8px}
+.hint{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:background .15s}
+.drop.over,.drop:hover{background:var(--lemon2)}
+.drop b{display:block}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible,.lay:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lays{display:grid;gap:6px;max-height:340px;overflow:auto}
+.lay{display:flex;gap:10px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;text-align:left;width:100%}
+.lay:hover{background:var(--lemon2)}
+.lay canvas{width:56px;height:40px;flex:none;border-radius:6px;background:repeating-conic-gradient(#0000 0 25%,#8881 0 50%) 0 0/12px 12px}
+.lay .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--lemon);color:#2a2214;display:grid;place-items:center;font-weight:700;font-size:13px}
+.lay .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.lay .add{margin-left:auto;color:var(--mute);font-size:13px;flex:none}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input[type=text],input[type=number],select{min-height:44px;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{font-size:14px;color:var(--coral);min-height:1.2em;margin:6px 0 0}
+</style>
+<main class="wrap">
+<div>
+  <section class="card">
+    <h2>1. Load PSD</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose PSD file">
+      <b>Drop .psd here</b><span class="hint">or click to choose</span>
+    </div>
+    <input type="file" id="file" accept=".psd,.psb" hidden>
+    <div class="row" style="margin-top:10px"><button class="btn" id="demo">Try demo mouths</button><span class="hint" id="docinfo"></span></div>
+    <p class="msg" id="loadmsg"></p>
+  </section>
+
+  <section class="card">
+    <h2>2. Mouth shapes</h2>
+    <p class="hint">If names start with a number (<code>1_closed</code>), that number is used. Otherwise shapes are numbered top to bottom as in your layer panel. Folders count as one shape; layers clipped at root stay with the layer below. Click a shape to add it to the sequence.</p>
+    <div class="lays" id="lays"><p class="hint">No PSD loaded yet.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>4. Output</h2>
+    <div class="grid2">
+      <label class="f">Frame size<select id="fmode"><option value="crop">Crop to mouths</option><option value="full">Full canvas</option></select></label>
+      <label class="f">Padding (px)<input type="number" id="pad" value="8" min="0" max="500"></label>
+      <label class="f">Scale<select id="scale"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option><option value="0.25">25%</option></select></label>
+      <label class="f">Preview fps<input type="number" id="fps" value="8" min="1" max="60"></label>
+    </div>
+    <p class="hint">Crop keeps every frame the same size and the same offset, so nothing shifts when the software slices it.</p>
+  </section>
+</div>
+
+<style>
+.seqbar{display:flex;flex-wrap:wrap;gap:8px;min-height:56px;padding:8px;border-radius:12px;background:var(--lemon2)}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);cursor:grab;user-select:none}
+.chip canvas{width:44px;height:32px}
+.chip .i{font-size:12px;color:var(--mute);font-weight:700}
+.chip .x{width:32px;height:32px;border:0;background:none;cursor:pointer;border-radius:8px;color:var(--mute);font-size:18px}
+.chip .x:hover{background:var(--lemon2);color:var(--coral)}
+.chip.drag{opacity:.4}
+.chip.tgt{outline:2px dashed var(--coral)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}}
+.checker{background:repeating-conic-gradient(#0000 0 25%,#8882 0 50%) 0 0/16px 16px;border-radius:12px;border:1px solid var(--line)}
+.stripbox{overflow-x:auto;padding:10px}
+#strip{display:block;max-width:100%;height:auto;image-rendering:auto}
+.play{padding:10px;display:grid;gap:8px;justify-items:center}
+#anim{width:100%;height:auto;max-height:220px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:10px 0 0}
+.stats b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.guidegrid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px}
+@media(max-width:700px){.guidegrid{grid-template-columns:minmax(0,1fr)}}
+.panelmock{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.gl{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.gl:last-child{border-bottom:0}
+.gl .fold{color:var(--mute);font-size:12px}
+.gl canvas{width:52px;height:52px;flex:none;border-radius:6px;background:repeating-conic-gradient(#0000 0 25%,#8881 0 50%) 0 0/10px 10px}
+.gl div{display:grid;line-height:1.3}
+.gl code{font-weight:700;font-size:14px}
+.gl span{font-size:13px;color:var(--mute)}
+.gstrip{padding:8px;overflow-x:auto}
+#guideStrip{display:block;width:100%;min-width:560px;height:auto}
+.gseq{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));min-width:560px;padding-top:4px;font-size:13px;font-weight:700;color:var(--mute);text-align:center}
+.gstrip,.gseq{max-width:100%}
+</style>
+<div>
+  <section class="card">
+    <h2>3. Sequence</h2>
+    <p class="hint">Drag to reorder, × to remove. Or type shape numbers, e.g. <code>2,1,3,1,4,1,5,2,5,5,3,1,4,4</code>.</p>
+    <div class="seqbar" id="seq"></div>
+    <div class="grid2" style="margin-top:10px;grid-template-columns:minmax(0,1fr) auto">
+      <label class="f">Pattern<input type="text" id="pattern" placeholder="2,1,3,1,4,1,5,2,5,5,3,1,4,4" autocomplete="off"></label>
+      <div class="row" style="align-self:end"><button class="btn" id="applyPat">Apply</button></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="saveTpl">Save as my order</button>
+      <button class="btn" id="useTpl">Use saved order</button>
+      <button class="btn" id="clear">Clear</button>
+    </div>
+    <p class="hint" id="tplinfo"></p>
+  </section>
+
+  <section class="card">
+    <h2>Preview</h2>
+    <div class="stage">
+      <div class="checker stripbox"><canvas id="strip" width="10" height="10"></canvas></div>
+      <div class="checker play">
+        <canvas id="anim" width="10" height="10"></canvas>
+        <div class="row"><button class="btn" id="pp">Pause</button><label class="row" style="font-size:14px"><input type="checkbox" id="onion"> Overlay all</label></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin-top:14px"><button class="btn main" id="export" disabled>Export PNG strip</button><span class="hint" id="expmsg"></span></div>
+  </section>
+
+  <section class="card">
+    <h2>Naming guide</h2>
+    <p class="hint">Start each mouth folder or layer with its phase number, closed to open. With numbered names the layer stack order no longer matters, and a saved order fits every PSD named this way.</p>
+    <div class="guidegrid">
+      <div class="panelmock" id="guide" aria-label="Example layer panel"></div>
+      <div>
+        <p class="hint" style="margin-top:0">Inside each folder, name and clip the parts however you like (lips, teeth, tongue, shading). Keep every mouth centered on the same canvas.</p>
+        <p class="hint">Default order, 14 frames:</p>
+        <div class="checker gstrip"><canvas id="guideStrip" width="10" height="10"></canvas><div class="gseq" id="guideSeq"></div></div>
+        <p class="hint" style="font-size:13px">Example drawings only, made by the tool.</p>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEFAULT_PATTERN=[2,1,3,1,4,1,5,2,5,5,3,1,4,4];
+const TPL_KEY='mouthStrip.order';
+let W=0,H=0,shapes=[],seq=[],docName='mouth',lib=null,frame=0,playing=true,last=0,built=null;
+
+/* ---------- library ---------- */
+function loadLib(){
+  if(lib)return Promise.resolve(lib);
+  const urls=['https://cdn.jsdelivr.net/npm/ag-psd@30.1.1/dist/bundle.js','https://unpkg.com/ag-psd@30.1.1/dist/bundle.js'];
+  return new Promise((res,rej)=>{
+    const tryAt=i=>{
+      if(i>=urls.length)return rej(new Error('Could not load the PSD reader. Check your connection.'));
+      const s=document.createElement('script');s.src=urls[i];
+      s.onload=()=>window.agPsd?res(lib=window.agPsd):tryAt(i+1);
+      s.onerror=()=>tryAt(i+1);document.head.appendChild(s);
+    };tryAt(0);
+  });
+}
+
+/* ---------- compositing ---------- */
+const MODES=['multiply','screen','overlay','darken','lighten','color-dodge','color-burn','hard-light','soft-light','difference','exclusion','hue','saturation','color','luminosity'];
+function blend(m){if(!m)return'source-over';if(m==='linear dodge')return'lighter';const v=String(m).replace(/ /g,'-');return MODES.includes(v)?v:'source-over'}
+function mk(){const c=document.createElement('canvas');c.width=W;c.height=H;return c}
+function applyMask(c,n){
+  const m=n.mask;if(!m||m.disabled||!m.canvas)return;
+  const x=c.getContext('2d'),id=x.getImageData(0,0,W,H),d=id.data;
+  const mw=m.canvas.width,mh=m.canvas.height,md=m.canvas.getContext('2d').getImageData(0,0,mw,mh).data;
+  const ml=m.left||0,mt=m.top||0,def=(m.defaultColor??0)/255;
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4;if(!d[i+3])continue;const mx=X-ml,my=y-mt;
+    const a=(mx>=0&&my>=0&&mx<mw&&my<mh)?md[(my*mw+mx)*4]/255:def;d[i+3]=d[i+3]*a}
+  x.putImageData(id,0,0);
+}
+function renderNode(n){
+  if(n.children)return renderList(n.children,n);
+  const c=mk();if(n.canvas)c.getContext('2d').drawImage(n.canvas,n.left||0,n.top||0);applyMask(c,n);return c;
+}
+function renderList(kids,group,ignoreHidden){
+  const out=mk(),o=out.getContext('2d');
+  for(let i=0;i<kids.length;i++){
+    const k=kids[i];if((k.hidden&&!ignoreHidden)||k.clipping&&i>0)continue;
+    const base=renderNode(k),b=base.getContext('2d');
+    for(let j=i+1;j<kids.length&&kids[j].clipping;j++){
+      const c=kids[j];if(c.hidden&&!ignoreHidden)continue;
+      const t=renderNode(c),tc=t.getContext('2d');tc.globalCompositeOperation='destination-in';tc.drawImage(base,0,0);
+      b.globalAlpha=c.opacity??1;b.globalCompositeOperation=blend(c.blendMode);b.drawImage(t,0,0);
+      b.globalAlpha=1;b.globalCompositeOperation='source-over';
+    }
+    o.globalAlpha=k.opacity??1;o.globalCompositeOperation=blend(k.blendMode);o.drawImage(base,0,0);
+    o.globalAlpha=1;o.globalCompositeOperation='source-over';
+  }
+  if(group)applyMask(out,group);
+  return out;
+}
+function bbox(c){
+  const d=c.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>2){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return x1<0?null:{x0,y0,x1,y1};
+}
+
+/* ---------- loading ---------- */
+async function loadFile(f){
+  $('loadmsg').textContent='Reading '+f.name+'…';
+  try{
+    const ag=await loadLib();const buf=await f.arrayBuffer();
+    const psd=ag.readPsd(buf,{skipThumbnail:true,skipCompositeImageData:true});
+    W=psd.width;H=psd.height;docName=f.name.replace(/\.(psd|psb)$/i,'');
+    // root items bottom→top; clipped root layers join the shape below them
+    const groups=[];for(const n of psd.children||[]){if(n.clipping&&groups.length)groups[groups.length-1].push(n);else groups.push([n])}
+    shapes=groups.reverse().map(g=>{const c=renderList(g,null,true);return{name:g[0].name||'Layer',canvas:c,box:bbox(c)}}).filter(s=>s.box);
+    shapes=sortByNumber(shapes);
+    afterLoad();$('loadmsg').textContent=shapes.length?'':'No visible pixels found in the root layers.';
+  }catch(e){$('loadmsg').textContent='Could not read this PSD: '+(e.message||e)}
+}
+const PHASES=[
+  ['1_closed','Teeth closed'],
+  ['2_slightly_open','Teeth slightly open'],
+  ['3_open_tongue','Open, teeth and tongue visible'],
+  ['4_wide_tongue_up','Wider, tongue raised'],
+  ['5_wide_tongue_rest','Wide open, only resting tongue']
+];
+function sortByNumber(list){
+  const nums=list.map(s=>{const m=/^\s*(\d+)/.exec(s.name);return m?+m[1]:NaN});
+  if(nums.some(isNaN)||new Set(nums).size!==nums.length)return list;
+  return list.map((s,i)=>[s,nums[i]]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+}
+function drawPhase(i,size){
+  const c=document.createElement('canvas');c.width=size;c.height=size;const x=c.getContext('2d');
+  x.translate(size/2,size/2);x.scale(size/600,size/600);x.lineWidth=6;
+  const lip=(w,h)=>{x.fillStyle='#b9545f';x.strokeStyle='#8a3b2a';x.beginPath();x.ellipse(0,0,w,h,0,0,Math.PI*2);x.fill();x.stroke()};
+  const clip=(w,h,fn)=>{x.save();x.beginPath();x.ellipse(0,0,w-3,h-3,0,0,Math.PI*2);x.clip();fn();x.restore()};
+  const teeth=(y,w,h)=>{x.fillStyle='#e8ecf2';x.beginPath();x.ellipse(0,y,w,h,0,0,Math.PI*2);x.fill()};
+  const tongue=(y,w,h)=>{x.fillStyle='#e48b92';x.beginPath();x.ellipse(0,y,w,h,0,0,Math.PI*2);x.fill()};
+  if(i===0){lip(95,22);clip(95,22,()=>{teeth(-6,90,12);teeth(8,86,10)})}
+  if(i===1){lip(95,32);clip(95,32,()=>{teeth(-24,90,14);teeth(26,86,12)})}
+  if(i===2){lip(92,50);clip(92,50,()=>{teeth(-48,80,16);tongue(42,60,30)})}
+  if(i===3){lip(70,82);clip(70,82,()=>{teeth(-82,60,16);tongue(-6,40,46)})}
+  if(i===4){lip(74,92);clip(74,92,()=>{tongue(70,60,40)})}
+  return c;
+}
+function demo(){
+  W=600;H=600;docName='demo';
+  shapes=PHASES.map(([name],i)=>{const c=drawPhase(i,600);return{name,canvas:c,box:bbox(c)}});
+  afterLoad();$('loadmsg').textContent='';
+}
+function renderGuide(){
+  const g=$('guide');if(!g)return;g.textContent='';
+  [...PHASES].reverse().forEach(([name,desc])=>{
+    const i=+name[0]-1,row=document.createElement('div');row.className='gl';
+    const ico=document.createElement('span');ico.className='fold';ico.textContent='▸';
+    const t=drawPhase(i,120);
+    const tx=document.createElement('div');const b=document.createElement('code');b.textContent=name;const d=document.createElement('span');d.textContent=desc;
+    tx.append(b,d);row.append(ico,t,tx);g.appendChild(row);
+  });
+  const pv=$('guideStrip');const seqG=DEFAULT_PATTERN;const fw=90;pv.width=fw*seqG.length;pv.height=fw*0.55;
+  const x=pv.getContext('2d');seqG.forEach((n,k)=>{const c=drawPhase(n-1,240);x.drawImage(c,40,76,160,88,k*fw,0,fw,fw*0.55)});
+  const lab=$('guideSeq');lab.textContent='';
+  seqG.forEach(n=>{const s=document.createElement('span');s.textContent=n;lab.appendChild(s)});
+}
+function afterLoad(){
+  $('docinfo').textContent=W+'×'+H+' px · '+shapes.length+' shapes';
+  renderLayers();
+  if(!applyTemplate(true)){
+    const p=shapes.length>=5?DEFAULT_PATTERN:shapes.map((_,i)=>i+1);
+    seq=p.map(n=>n-1).filter(i=>i<shapes.length);
+  }
+  refresh();
+}
+
+/* ---------- thumbnails ---------- */
+function thumb(s,tw,th){
+  const c=document.createElement('canvas');c.width=tw*2;c.height=th*2;const b=s.box;if(!b)return c;
+  const bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,k=Math.min(c.width/bw,c.height/bh);
+  c.getContext('2d').drawImage(s.canvas,b.x0,b.y0,bw,bh,(c.width-bw*k)/2,(c.height-bh*k)/2,bw*k,bh*k);return c;
+}
+function renderLayers(){
+  const box=$('lays');box.textContent='';
+  shapes.forEach((s,i)=>{
+    const b=document.createElement('button');b.className='lay';b.type='button';
+    const n=document.createElement('span');n.className='n';n.textContent=i+1;
+    const nm=document.createElement('span');nm.className='nm';nm.textContent=s.name;
+    const a=document.createElement('span');a.className='add';a.textContent='+ add';
+    b.append(n,thumb(s,56,40),nm,a);b.onclick=()=>{seq.push(i);refresh()};box.appendChild(b);
+  });
+}
+
+/* ---------- sequence ---------- */
+let dragFrom=null;
+function renderSeq(){
+  const bar=$('seq');bar.textContent='';
+  if(!seq.length){const p=document.createElement('p');p.className='hint';p.textContent='Empty. Click shapes on the left or type a pattern.';bar.appendChild(p)}
+  seq.forEach((si,pos)=>{
+    const c=document.createElement('div');c.className='chip';c.draggable=true;c.tabIndex=0;c.title=shapes[si].name;
+    const i=document.createElement('span');i.className='i';i.textContent=(pos+1)+'·#'+(si+1);
+    const x=document.createElement('button');x.className='x';x.type='button';x.textContent='×';x.setAttribute('aria-label','Remove frame '+(pos+1));
+    x.onclick=()=>{seq.splice(pos,1);refresh()};
+    c.append(i,thumb(shapes[si],44,32),x);
+    c.addEventListener('dragstart',e=>{dragFrom=pos;c.classList.add('drag');e.dataTransfer.effectAllowed='move'});
+    c.addEventListener('dragend',()=>c.classList.remove('drag'));
+    c.addEventListener('dragover',e=>{e.preventDefault();c.classList.add('tgt')});
+    c.addEventListener('dragleave',()=>c.classList.remove('tgt'));
+    c.addEventListener('drop',e=>{e.preventDefault();if(dragFrom===null)return;const [m]=seq.splice(dragFrom,1);seq.splice(pos,0,m);dragFrom=null;refresh()});
+    c.addEventListener('keydown',e=>{
+      const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!d)return;const t=pos+d;if(t<0||t>=seq.length)return;
+      e.preventDefault();[seq[pos],seq[t]]=[seq[t],seq[pos]];refresh();bar.children[t]?.focus();
+    });
+    bar.appendChild(c);
+  });
+  $('pattern').value=seq.map(i=>i+1).join(',');
+}
+function readTpl(){try{return JSON.parse(localStorage.getItem(TPL_KEY)||'null')}catch(e){return null}}
+function applyTemplate(silent){
+  const t=readTpl();if(!t||!shapes.length){if(!silent)$('tplinfo').textContent='No saved order yet.';return false}
+  const names=shapes.map(s=>s.name.trim().toLowerCase());
+  const byName=t.names.map(n=>names.indexOf(n.trim().toLowerCase()));
+  if(byName.every(i=>i>=0)){seq=byName;$('tplinfo').textContent='Saved order applied by layer name.';if(!silent)refresh();return true}
+  const byNum=t.nums.map(n=>n-1);
+  if(byNum.every(i=>i<shapes.length)){seq=byNum;$('tplinfo').textContent='Names differ, saved order applied by shape number.';if(!silent)refresh();return true}
+  if(!silent)$('tplinfo').textContent='Saved order needs '+Math.max(...t.nums)+' shapes; this PSD has '+shapes.length+'.';
+  return false;
+}
+function showTpl(){const t=readTpl();if(t&&!$('tplinfo').textContent)$('tplinfo').textContent='Saved order: '+t.nums.join(',')}
+
+/* ---------- build + preview ---------- */
+function build(){
+  if(!seq.length||!shapes.length)return null;
+  const pad=Math.max(0,+$('pad').value||0),sc=+$('scale').value||1;
+  let x0,y0,x1,y1;
+  if($('fmode').value==='full'){x0=0;y0=0;x1=W-1;y1=H-1}
+  else{x0=W;y0=H;x1=0;y1=0;for(const i of new Set(seq)){const b=shapes[i].box;x0=Math.min(x0,b.x0);y0=Math.min(y0,b.y0);x1=Math.max(x1,b.x1);y1=Math.max(y1,b.y1)}
+    x0-=pad;y0-=pad;x1+=pad;y1+=pad}
+  const bw=x1-x0+1,bh=y1-y0+1,fw=Math.max(1,Math.round(bw*sc)),fh=Math.max(1,Math.round(bh*sc));
+  const out=document.createElement('canvas');out.width=fw*seq.length;out.height=fh;
+  const o=out.getContext('2d');o.imageSmoothingQuality='high';
+  seq.forEach((si,k)=>o.drawImage(shapes[si].canvas,x0,y0,bw,bh,k*fw,0,fw,fh));
+  return{canvas:out,fw,fh,n:seq.length};
+}
+function refresh(){
+  renderSeq();showTpl();built=build();
+  const st=$('strip'),an=$('anim');
+  if(!built){st.width=st.height=10;an.width=an.height=10;$('stats').textContent='';$('export').disabled=true;return}
+  st.width=built.canvas.width;st.height=built.canvas.height;
+  const x=st.getContext('2d');x.drawImage(built.canvas,0,0);
+  x.strokeStyle='rgba(255,107,87,.7)';x.setLineDash([6,6]);x.lineWidth=Math.max(1,built.fw/200);
+  for(let k=1;k<built.n;k++){x.beginPath();x.moveTo(k*built.fw+.5,0);x.lineTo(k*built.fw+.5,built.fh);x.stroke()}
+  an.width=built.fw;an.height=built.fh;frame=frame%built.n;drawAnim();
+  const s=$('stats');s.textContent='';
+  [['Frames',built.n],['Frame',built.fw+'×'+built.fh+' px'],['Strip',built.canvas.width+'×'+built.fh+' px'],['Set frames / hframes to',built.n]].forEach(([k,v])=>{
+    const sp=document.createElement('span');sp.textContent=k+' ';const b=document.createElement('b');b.textContent=v;sp.appendChild(b);s.appendChild(sp)});
+  $('export').disabled=false;
+}
+function drawAnim(){
+  if(!built)return;const an=$('anim'),x=an.getContext('2d');x.clearRect(0,0,an.width,an.height);
+  if($('onion').checked){x.globalAlpha=.35;for(let k=0;k<built.n;k++)x.drawImage(built.canvas,k*built.fw,0,built.fw,built.fh,0,0,built.fw,built.fh);x.globalAlpha=1}
+  x.drawImage(built.canvas,frame*built.fw,0,built.fw,built.fh,0,0,built.fw,built.fh);
+}
+function tick(t){
+  const fps=Math.min(60,Math.max(1,+$('fps').value||8));
+  if(playing&&built&&t-last>=1000/fps){last=t;frame=(frame+1)%built.n;drawAnim()}
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+/* ---------- export ---------- */
+let downloads=null;
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{downloads=d}).catch(()=>{});
+$('export').onclick=()=>{
+  if(!built)return;const name=docName+'_mouth_'+built.n+'f.png';$('expmsg').textContent='Preparing…';
+  built.canvas.toBlob(async blob=>{
+    try{
+      if(!downloads&&window.claude&&window.claude.use){try{downloads=await window.claude.use('downloads')}catch(_){}}
+      if(downloads){await downloads.save({filename:name,data:blob});$('expmsg').textContent='Saved '+name}
+      else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('expmsg').textContent='Downloaded '+name}
+    }catch(e){$('expmsg').textContent=e&&e.code==='declined'?'Save cancelled.':'Could not save: '+((e&&e.message)||e)}
+  },'image/png');
+};
+
+/* ---------- events ---------- */
+const drop=$('drop'),file=$('file');
+drop.onclick=()=>file.click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click()}};
+file.onchange=()=>{if(file.files[0])loadFile(file.files[0]);file.value=''};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+$('demo').onclick=demo;
+$('applyPat').onclick=()=>{
+  const nums=$('pattern').value.split(/[^0-9]+/).filter(Boolean).map(Number);
+  const bad=nums.filter(n=>n<1||n>shapes.length);
+  if(bad.length){$('tplinfo').textContent='No shape #'+bad[0]+' in this PSD.';return}
+  seq=nums.map(n=>n-1);$('tplinfo').textContent='';refresh();
+};
+$('pattern').onkeydown=e=>{if(e.key==='Enter')$('applyPat').click()};
+$('saveTpl').onclick=()=>{
+  if(!seq.length)return;
+  try{localStorage.setItem(TPL_KEY,JSON.stringify({names:seq.map(i=>shapes[i].name),nums:seq.map(i=>i+1)}));$('tplinfo').textContent='Saved. New PSDs will use this order automatically.'}
+  catch(e){$('tplinfo').textContent='This browser cannot save; copy the pattern instead: '+seq.map(i=>i+1).join(',')}
+};
+$('useTpl').onclick=()=>applyTemplate(false);
+$('clear').onclick=()=>{seq=[];refresh()};
+['fmode','pad','scale'].forEach(id=>$(id).addEventListener('input',refresh));
+$('onion').onchange=drawAnim;
+renderGuide();
+$('pp').onclick=()=>{playing=!playing;$('pp').textContent=playing?'Pause':'Play'};
+renderSeq();showTpl();
+}
+</script>
+</body>
+</html>

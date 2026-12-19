@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta Toko Etsy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fb7185%22/%3E%3Cstop offset=%221%22 stop-color=%22%23be123c%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M32 56S14 38 14 26a18 18 0 0 1 36 0c0 12-18 30-18 30z%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2232%22 cy=%2226%22 r=%227%22 fill=%22%23e11d48%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alat kerja yang tenang dan jelas untuk pemula, setara meja grafis koran.
+   IDEA: peta survei. Toko adalah wilayah, ranking adalah ketinggian, halaman 1 adalah puncak.
+   PICTURE: garis kontur di pita judul; alat kerja sendiri jadi gambar utama.
+   COLOUR and TYPE: laut #bfe3ee, daratan #fbfbf2, kontur cokelat, tinta gelap, magenta untuk yang penting. Overpass.
+   LAYOUT: pita judul, tab, lalu alat satu kolom lebar dengan kartu legenda. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303d);--ink:light-dark(#13242e,#e6eee9);
+--mut:light-dark(#4f616b,#9fb2ba);--line:light-dark(#dcdac6,#24424f);--card:light-dark(#ffffff,#112730);
+--br:light-dark(#a8551b,#e39b62);--mag:light-dark(#d6127e,#ff63b1);--up:light-dark(#0b6b80,#6cd0e6);--soft:light-dark(#f2f1e4,#16313b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:24px;margin-bottom:12px}h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 10px}small,.mut{color:var(--mut)}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--sea);position:relative;overflow:hidden}
+header .wrap{position:relative;z-index:1}
+header p{max-width:60ch;margin-top:10px;font-size:17px}
+#contour{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto}
+nav a{flex:none;padding:14px 16px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--mag)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:14px;color:var(--mut)}
+.chg{font-size:14px;font-weight:600;white-space:nowrap}.chg.u{color:var(--up)}.chg.d{color:var(--mag)}
+.find{font-size:clamp(24px,3vw,34px);font-weight:800;line-height:1.15;margin:4px 0 8px;text-wrap:balance}
+textarea,input,select,button{font:inherit;font-size:16px;color:inherit}
+textarea,input,select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button.sm{min-height:34px;padding:0 10px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{padding:10px 14px;border-radius:8px;background:var(--soft);font-size:15px;margin:10px 0}
+.note.bad{border-left:4px solid var(--mag)}.note.good{border-left:4px solid var(--up)}
+.rec{border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:0 0 18px}
+.rec.l3{border-color:var(--mag)}.rec.l2{border-color:var(--br)}.rec.l1{border-color:var(--up)}
+.rec ul{margin:6px 0 0;padding-left:20px}.rec li{margin:3px 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag.hot{background:color-mix(in srgb,var(--mag) 16%,transparent);color:var(--mag)}
+.tag.ok{background:color-mix(in srgb,var(--up) 16%,transparent);color:var(--up)}
+.bar{display:grid;grid-template-columns:minmax(0,11em) 1fr 3.5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--br)}
+.bar em{font-style:normal;text-align:right;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:16px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.thumb{width:64px;height:64px;border-radius:6px;object-fit:cover;background:var(--soft);flex:none}
+.svc{display:flex;gap:12px;align-items:flex-start}
+.kw{display:grid;grid-template-columns:minmax(0,1fr) 8.5em 5.5em;gap:8px;align-items:center;margin:6px 0}
+.hide{display:none!important}
+details summary{cursor:pointer;font-weight:600}
+pre,.scroll{overflow-x:auto}
+section[data-v]{display:none}section[data-v].on{display:block}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}
+.bar{grid-template-columns:minmax(0,8em) 1fr 3em}.kw{grid-template-columns:1fr 1fr}.kw>span,#rnewkw{grid-column:1/-1}#contour{opacity:.25}.svc{flex-wrap:wrap}.svc>.row{width:100%}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<svg id="contour" viewBox="0 0 1200 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<g fill="none" style="stroke:var(--br)" stroke-width="1.2">
+<ellipse cx="1010" cy="130" rx="40" ry="26"/><ellipse cx="1005" cy="132" rx="90" ry="58"/><ellipse cx="995" cy="136" rx="150" ry="92"/>
+<ellipse cx="985" cy="140" rx="215" ry="128"/><ellipse cx="975" cy="146" rx="285" ry="170"/><ellipse cx="960" cy="150" rx="360" ry="215"/>
+</g><circle cx="1012" cy="128" r="7" style="fill:var(--mag)"/>
+<text x="1030" y="120" font-family="Overpass,sans-serif" font-size="15" font-weight="800" style="fill:var(--ink)">Halaman 1</text>
+</svg>
+<div class="wrap">
+<h1>Peta Toko Etsy</h1>
+<p>Tempel data dari Etsy, baca artinya dalam bahasa sederhana, dan catat posisi service-mu di hasil pencarian.</p>
+</div>
+</header>
+<nav><div class="wrap">
+<a href="#laporan" data-t="laporan">Laporan toko</a>
+<a href="#ranking" data-t="ranking">Peta ranking</a>
+<a href="#panduan" data-t="panduan">Panduan & istilah</a>
+</div></nav>
+<div id="banner" class="wrap" style="padding:0 max(5vw,16px)"></div>
+
+<section data-v="laporan" class="band"><div class="wrap grid" style="gap:22px">
+<div class="grid g2">
+<div class="card">
+<h2>Tempel data Etsy</h2>
+<p class="mut">Buka halaman Etsy di browser komputer, tekan <b>Ctrl+A</b> lalu <b>Ctrl+C</b>, dan tempel di sini. Alat ini mengenali tiga halaman: <b>Stats</b>, <b>Etsy Ads</b>, dan <b>Search terms</b> (Stats → klik Etsy Search). Tabel listing dan kata pencarian di Etsy dibagi per halaman, jadi tempel setiap halamannya satu per satu; datanya akan digabung.</p>
+<details class="note" style="margin-top:0"><summary>Ctrl+A tidak berfungsi? Pasang tombol "Salin data Etsy"</summary>
+<ol style="margin:8px 0 0;padding-left:20px;font-size:15px">
+<li>Klik <b>Salin kode tombol</b> di bawah.</li>
+<li>Di Edge, tekan <b>Ctrl+Shift+O</b> (Favorites), klik ikon <b>⋯</b> lalu <b>Add favorite</b>.</li>
+<li>Isi nama <b>Salin data Etsy</b>, lalu tempel kode tadi di kolom <b>URL</b> dan simpan.</li>
+<li>Tampilkan bilah favorit dengan <b>Ctrl+Shift+B</b>.</li>
+<li>Di halaman Etsy, klik tombol <b>Salin data Etsy</b> di bilah favorit. Setelah muncul pesan "tersalin", kembali ke sini dan tekan Ctrl+V di kotak bawah.</li>
+</ol>
+<div class="row" style="margin-top:8px"><button class="ghost sm" id="bmcopy">Salin kode tombol</button><span id="bmmsg" class="mut" style="font-size:14px"></span></div>
+<textarea id="bmcode" readonly style="min-height:70px;font-size:13px;margin-top:8px"></textarea>
+</details>
+<textarea id="paste" placeholder="Tempel teks halaman Etsy di sini"></textarea>
+<div class="row" style="margin-top:10px"><button id="read">Baca & simpan</button><span id="pmsg" class="mut"></span></div>
+</div>
+<div class="card">
+<h2>Laporan tersimpan</h2>
+<label for="snap">Pilih periode</label>
+<select id="snap"></select>
+<p class="mut" id="snapinfo" style="margin-top:8px"></p>
+<div class="row"><button class="ghost sm" id="snapdel">Hapus laporan ini</button></div>
+</div>
+</div>
+<div id="report"></div>
+</div></section>
+
+<section data-v="ranking" class="band"><div class="wrap grid" style="gap:22px">
+<div class="grid g2">
+<div class="card">
+<h2>Catat posisi hari ini</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<div><label for="rdate">Tanggal cek</label><input type="date" id="rdate"></div>
+<div><label for="rsvc">Service</label><select id="rsvc"></select></div>
+</div>
+<p class="mut" style="margin:10px 0 0;font-size:14px">Pilih halaman tempat service muncul untuk tiap kata kunci. Posisi di halaman boleh dikosongkan.</p>
+<div id="rkws"></div>
+<div class="kw" id="rnew"></div>
+<div class="row" style="margin-top:8px"><button id="rsave">Simpan posisi</button><span id="rmsg" class="mut"></span></div>
+</div>
+<div class="card">
+<h2 id="sftitle">Tambah service</h2>
+<input type="hidden" id="sid">
+<label for="sname">Nama singkat</label><input id="sname" placeholder="mis. Bust-Up PNGTuber">
+<label for="surl">Link listing</label><input id="surl" placeholder="https://www.etsy.com/listing/…">
+<label for="stitle">Judul listing sekarang</label><input id="stitle">
+<label for="stags">Tag sekarang (pisahkan dengan koma) <span id="stagc" class="mut"></span></label><textarea id="stags" style="min-height:80px"></textarea>
+<label for="skw">Kata kunci yang dipantau (pisahkan dengan koma)</label><input id="skw" placeholder="custom pngtuber, pngtuber commission">
+<label for="sthumb">Thumbnail sekarang</label><input type="file" id="sthumb" accept="image/*">
+<div class="row" style="margin-top:12px"><button id="ssave">Simpan service</button><button class="ghost" id="sreset">Batal</button><span id="smsg" class="mut"></span></div>
+</div>
+</div>
+<div id="rank"></div>
+</div></section>
+
+<section data-v="panduan" class="band"><div class="wrap grid g2">
+<div class="card">
+<h2>Cara memetakan ranking</h2>
+<ol>
+<li>Buka Etsy di jendela penyamaran (incognito) tanpa login, supaya hasil tidak dipengaruhi riwayatmu.</li>
+<li>Ketik kata kunci persis seperti yang dipantau.</li>
+<li>Cari service-mu dari halaman 1 sampai 10. Catat halamannya, dan kalau sempat, urutannya di halaman itu.</li>
+<li>Kalau tidak ketemu sampai halaman 10, pilih "Tidak ketemu".</li>
+<li>Cek di hari yang sama setiap minggu. Perbandingan 7 dan 30 hari dihitung dari catatan terdekat.</li>
+<li>Setiap kali mengganti judul, tag, atau thumbnail, perbarui data service dulu. Dengan begitu alat bisa membandingkan versi mana yang membawa posisi lebih baik.</li>
+</ol>
+<p class="mut">Listing berlabel "Ad" di hasil pencarian adalah iklan. Hitung posisi dari listing biasa saja.</p>
+</div>
+<div class="card">
+<h2>Arti istilah</h2>
+<table><tbody id="gloss"></tbody></table>
+</div>
+</div></section>
+
+<script>
+/* ===== Parser: teks tempelan dari halaman Etsy ===== */
+const num=s=>{if(s==null)return null;const n=parseFloat(String(s).replace(/[^\d.\-]/g,''));return isNaN(n)?null:n};
+const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s+');
+const clean=t=>String(t||'').replace(/\u00a0/g,' ').replace(/\r/g,'');
+
+function detect(t){
+  t=clean(t);
+  if(/Your ad stats/i.test(t)||(/\bROAS\b/.test(t)&&/\bSpend\b/.test(t)))return 'ads';
+  if(/Search terms/i.test(t)&&/TOTAL VISITS/i.test(t))return 'terms';
+  if(/Conversion rate/i.test(t)&&/Visits/.test(t))return 'stats';
+  return null;
+}
+
+function parseStats(t){
+  t=clean(t);
+  const after=(src,label,re)=>{const m=src.match(new RegExp(rx(label)+'\\s*\\n\\s*'+re));return m?num(m[1]):null};
+  const o={kind:'stats'};
+  let m=t.match(/Shop stats\s*\n\s*([^\n]+)/)||t.match(/((?:Last|This|Today|Yesterday)[^\n]{0,60})/);
+  o.range=m?m[1].trim():'Tanpa rentang';
+  o.visits=after(t,'Visits','([\\d,]+)');
+  o.conv=after(t,'Conversion rate','([\\d.,]+)\\s*%');
+  o.aov=after(t,'Average order value','[^\\d\\n]*([\\d.,]+)');
+  o.revenue=after(t,'Revenue','[^\\d\\n]*([\\d.,]+)');
+  // seri harian
+  o.series={};
+  for(const p of t.split(/Line chart for /).slice(1)){
+    const name=p.split('\n')[0].trim().toLowerCase();
+    const key=name.startsWith('visit')?'visits':name.startsWith('conv')?'conv':name.startsWith('average')?'aov':name.startsWith('revenue')?'rev':null;
+    if(!key)continue;
+    const rows=[];
+    for(const l of p.split('\n').slice(1)){
+      const r=l.match(/^\s*([A-Z][a-z]{2,8}\.? \d{1,2}(?:, \d{4})?)\s+(-?[\d.,]+)\s+(-?[\d.,]+)\s+(-?[\d.,]+)\s*$/);
+      if(r)rows.push([r[1],num(r[2]),num(r[3]),num(r[4])]);
+      else if(rows.length&&l.trim()&&!/Previous/i.test(l))break;
+    }
+    if(rows.length)o.series[key]=rows;
+  }
+  // statistik pembeli
+  const sh=t.slice(Math.max(0,t.indexOf('Shopper Stats')));
+  o.favorites=after(sh,'Total favorites','([\\d,]+)');
+  o.follows=after(sh,'Shop follows','([\\d,]+)');
+  o.reviews=after(sh,'Reviews','([\\d,]+)');
+  o.repeat=after(sh,'Repeat buyers','([\\d,]+)');
+  o.carts=after(sh,'Total abandoned carts','([\\d,]+)');
+  m=sh.match(/got ([\d,]+) followers/);o.followers=m?num(m[1]):null;
+  m=sh.match(/([\d,]+) shoppers favorited ([\d,]+)/);o.favShoppers=m?num(m[1]):null;o.favItems=m?num(m[2]):null;
+  // sumber pengunjung
+  const hf=t.indexOf('How shoppers found you');const st=hf>=0?t.slice(hf):'';
+  o.sources={};
+  for(const s of ['Etsy app and pages','Etsy Search','Etsy marketing and SEO','Direct and referral traffic','Social Media','Etsy Ads','Other traffic']){
+    const r=st.match(new RegExp(rx(s)+'\\s+([\\d,]+)'));if(r)o.sources[s]=num(r[1]);
+  }
+  m=t.match(/viewed your listings ([\d,]+) times/);o.listingViews=m?num(m[1]):null;
+  // tabel listing
+  o.listings=[];
+  const li=t.indexOf('All listings');
+  if(li>=0){
+    let last='';
+    for(const l of t.slice(li).split('\n')){
+      const r=l.match(/^\s*([\d,]+)\s+([\d,]+)\s+([\d,]+)\s+(?:[^\d\s]+\s?)?([\d,.]+)\s*$/);
+      if(r&&last){o.listings.push({title:last,views:num(r[1]),favs:num(r[2]),orders:num(r[3]),rev:num(r[4])});last='';continue}
+      const s=l.trim();
+      if(s&&!/^(Active|Inactive|Sold out|Expired|Draft|Deactivated|All listings|Previous|Next|\d+)$/i.test(s)&&!/^Listing\s/.test(s)&&!/^Favorites\s/.test(s))last=s;
+    }
+  }
+  return o;
+}
+
+function parseAds(t){
+  t=clean(t);
+  const g=k=>{const m=t.match(new RegExp('(?:^|\\n)\\s*'+k+'\\s*\\n+\\s*[^\\d\\n]*([\\d.,]+)'));return m?num(m[1]):null};
+  const m=t.match(/Your ad stats for\s*\n\s*([^\n]+)/);
+  const a={range:m?m[1].trim():'',views:g('Views'),clicks:g('Clicks'),orders:g('Orders'),revenue:g('Revenue'),spend:g('Spend'),roas:g('ROAS'),rows:[]};
+  let last='';
+  for(const l of t.split('\n')){
+    const r=l.match(/^\s*([\d,]+)\s+([\d,]+)\s+([\d.,]+)%\s+([\d,]+)\s+(?:[^\d\s]+\s?)?([\d,.]+)\s+(?:[^\d\s]+\s?)?([\d,.]+)\s+([\d.,]+)\s*$/);
+    if(r&&last){a.rows.push({title:last,views:num(r[1]),clicks:num(r[2]),ctr:num(r[3]),orders:num(r[4]),rev:num(r[5]),spend:num(r[6]),roas:num(r[7])});last='';continue}
+    const s=l.trim();
+    if(s&&s!=='.'&&!/^Advertising status$/i.test(s)&&s.length>12)last=s;
+  }
+  return a;
+}
+
+function parseTerms(t){
+  t=clean(t);
+  const terms={};
+  for(const m of t.matchAll(/^[ \t]*([^\n:]{2,80}):[ \t]*(\d+)[ \t]*$/gm)){
+    const k=m[1].trim().toLowerCase();
+    if(/^(clicks|orders|revenue|you saved|updated|note|tip)/.test(k))continue;
+    terms[k]=Math.max(terms[k]||0,num(m[2]));
+  }
+  return terms;
+}
+
+/* ===== Perhitungan ===== */
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function calc(s){
+  const ser=s.series||{},r={};
+  const sum=(a,i)=>a?a.reduce((x,row)=>x+(row[i]||0),0):null;
+  const ord=i=>ser.rev&&ser.aov?ser.rev.reduce((x,row,k)=>{const a=ser.aov[k]&&ser.aov[k][i];return x+(a?row[i]/a:0)},0):null;
+  r.visits=s.visits;r.visitsPrev=sum(ser.visits,3);
+  r.revenue=s.revenue;r.revenuePrev=sum(ser.rev,3);
+  r.orders=s.aov?Math.round(s.revenue/s.aov):(s.revenue===0?0:null);
+  const op=ord(3);r.ordersPrev=op==null?null:Math.round(op);
+  r.conv=s.conv;r.convPrev=r.visitsPrev?r.ordersPrev/r.visitsPrev*100:null;
+  r.aov=s.aov;
+  if(ser.visits&&ser.visits.length>5){const v=ser.visits.map(x=>x[1]),h=Math.floor(v.length/2);r.firstAvg=avg(v.slice(0,h));r.lastAvg=avg(v.slice(h))}
+  const src=s.sources||{};r.srcTotal=Object.values(src).reduce((a,b)=>a+b,0);
+  return r;
+}
+const pct=(a,b)=>a==null||b==null||b===0?null:(a-b)/b*100;
+
+function listingLabel(l){
+  if(l.orders>0)return['Laku','ok'];
+  if(l.views>=30&&l.favs>=3)return['Disukai, belum dibeli','hot'];
+  if(l.views>=30)return['Dilihat, belum dibeli','hot'];
+  if(l.views<10)return['Jarang dilihat','low'];
+  return['Masih sepi','low'];
+}
+
+function recs(s){
+  const r=calc(s),out=[],src=s.sources||{},T=r.srcTotal||0;
+  const add=(lvl,t,why,steps)=>out.push({lvl,t,why,steps});
+  const dv=pct(r.visits,r.visitsPrev);
+  if(r.visits>=100&&r.conv!=null&&r.conv<1)
+    add(3,'Banyak yang mampir, sedikit yang membeli',`Dari ${r.visits} kunjungan hanya ${r.orders??'?'} pesanan (konversi ${r.conv}%). Toko jasa yang sehat biasanya di kisaran 1–3%.`,
+      ['Periksa listing yang paling banyak dilihat: apakah harga akhir, isi paket, dan lama pengerjaan langsung jelas di 3 baris pertama deskripsi.','Pastikan foto pertama dan video menunjukkan hasil jadi yang bergerak.','Tulis jumlah revisi dan hak pakai supaya pembeli tidak ragu.']);
+  if(dv!=null&&dv<=-20)
+    add(3,`Pengunjung turun ${Math.abs(Math.round(dv))}%`,`${r.visits} kunjungan, periode sebelumnya ${r.visitsPrev}.`,
+      ['Cek tab Peta ranking: kata kunci mana yang turun halaman.','Tambahkan kata dari "Kata pencarian" yang belum jadi tag.','Bagikan listing ke media sosial memakai link Share & Save.']);
+  else if(dv!=null&&dv>=20)
+    add(1,`Pengunjung naik ${Math.round(dv)}%`,`${r.visits} kunjungan, periode sebelumnya ${r.visitsPrev}.`,['Pertahankan judul dan tag yang sekarang. Catat perubahan apa yang terakhir kamu lakukan.']);
+  if(r.firstAvg!=null&&r.lastAvg!=null&&r.lastAvg<r.firstAvg*0.7)
+    add(2,'Pengunjung melemah di paruh akhir periode',`Rata-rata ${r.firstAvg.toFixed(1)} kunjungan per hari di awal, lalu ${r.lastAvg.toFixed(1)} di akhir.`,['Lihat apakah ada listing yang habis masa tayang, iklan yang berhenti, atau judul yang baru diubah di tanggal itu.']);
+  for(const l of (s.listings||[]).filter(l=>l.views>=30&&l.orders===0).slice(0,3))
+    add(2,`"${short(l.title)}" dilihat ${l.views}× tapi belum terjual`,l.favs?`${l.favs} orang menyimpannya sebagai favorit, jadi minatnya ada.`:'Belum ada yang menyimpannya sebagai favorit.',
+      ['Bandingkan harganya dengan 3 toko pesaing di halaman 1.','Perjelas apa yang didapat pembeli dan berapa total harganya.','Kalau iklannya aktif dan tetap tidak terjual, hentikan dulu iklan listing ini.']);
+  const top=(s.listings||[]).slice().sort((a,b)=>b.views-a.views)[0];
+  if(top&&s.listingViews&&top.views/s.listingViews>0.5)
+    add(1,'Satu listing menarik sebagian besar perhatian',`"${short(top.title)}" mendapat ${Math.round(top.views/s.listingViews*100)}% dari semua tampilan listing.`,['Perbaikan di listing ini paling berdampak. Kerjakan ini lebih dulu.','Pakai gaya foto dan judulnya sebagai contoh untuk listing lain.']);
+  if(s.carts>0)add(1,`${s.carts} keranjang ditinggalkan`,'Ada pembeli yang sudah memasukkan ke keranjang tapi belum membayar.',['Aktifkan penawaran otomatis untuk keranjang yang ditinggal di menu Marketing > Sales and discounts.']);
+  if(s.favShoppers>0)add(1,`${s.favShoppers} orang memfavoritkan listingmu`,'Mereka tertarik tapi belum membeli.',['Kirim penawaran khusus ke orang yang memfavoritkan (Marketing > Sales and discounts > Targeted offers).','Penawaran lebih menarik kalau diskon toko tidak berjalan terus-menerus.']);
+  if(T){
+    const es=(src['Etsy Search']||0)/T*100,so=(src['Social Media']||0)/T*100;
+    if(es<25)add(2,'Sedikit yang datang dari pencarian Etsy',`Hanya ${Math.round(es)}% kunjungan dari Etsy Search.`,['Pakai kata yang dicari pembeli (lihat "Kata pencarian") di awal judul dan di tag.','Isi semua 13 tag di setiap listing.']);
+    if(so<5)add(1,'Media sosial belum membawa pengunjung',`Hanya ${src['Social Media']||0} kunjungan dari media sosial.`,['Setiap posting karya, sertakan link listing dari tombol Share & Save. Pesanan lewat link itu bebas biaya iklan Offsite.']);
+  }
+  const a=s.ads;
+  if(a&&a.spend>0){
+    if(!a.orders&&a.clicks>=50)add(3,`Iklan menghabiskan $${a.spend} tanpa pesanan`,`${a.clicks} klik dari ${a.views} tayangan, 0 pesanan.`,
+      ['Iklan berhasil mendatangkan orang. Masalahnya ada di halaman listing, jadi perbaiki listing dulu.','Matikan iklan untuk listing yang rasio kliknya di bawah 1%.','Evaluasi lagi 2 minggu setelah listing diperbaiki.']);
+    for(const x of (a.rows||[]).filter(x=>x.ctr<1&&x.views>500))
+      add(2,`Iklan "${short(x.title)}" jarang diklik (${x.ctr}%)`,`${x.views} tayangan, ${x.clicks} klik.`,['Ganti foto pertama listing ini, atau matikan iklannya.']);
+    if(a.roas>=2)add(1,`Iklan menguntungkan (ROAS ${a.roas})`,'Setiap $1 iklan menghasilkan $'+a.roas+' penjualan.',['Naikkan anggaran harian sedikit demi sedikit.']);
+  }
+  if(r.orders>=3&&s.repeat===0)add(1,'Belum ada pembeli yang kembali','Pembeli lama adalah pembeli termudah.',['Setelah pesanan selesai, kirim pesan terima kasih dan info layanan lain (emote, add-on, upgrade).']);
+  return out.sort((x,y)=>y.lvl-x.lvl);
+}
+const short=(t,n=46)=>{t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t};
+
+/* ===== Ranking ===== */
+const dnum=d=>Math.round(Date.parse(d+'T00:00:00Z')/864e5);
+function keyStats(list){
+  const L=list.slice().sort((a,b)=>a.date<b.date?-1:1),last=L[L.length-1],ld=dnum(last.date);
+  const pick=(min,target)=>{let b=null,bd=1e9;for(const e of L){const d=ld-dnum(e.date);if(d>=min&&Math.abs(d-target)<bd){b=e;bd=Math.abs(d-target)}}return b};
+  return{list:L,last,w:pick(5,7),m:pick(21,30)};
+}
+const toks=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(Boolean);
+function match(tag,term){
+  const a=toks(tag),b=toks(term);if(!a.length||!b.length)return false;
+  if(a.join('')===b.join(''))return true;
+  return a.every(x=>b.includes(x));
+}
+
+if(typeof module!=='undefined')module.exports={detect,parseStats,parseAds,parseTerms,calc,recs,keyStats,match,listingLabel};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>n==null||isNaN(n)?'—':Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
+const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'x';
+const S={snaps:[],services:[],ranks:[],db:null,assets:null,sample:null,local:false,sel:'',view:'laporan'};
+const KEY={snapshots:'snaps',services:'services',ranks:'ranks'};
+
+/* ---------- penyimpanan ---------- */
+const LS='peta-etsy-';
+const lsGet=c=>{try{return JSON.parse(localStorage.getItem(LS+c)||'[]')}catch{return[]}};
+const lsPut=c=>{try{localStorage.setItem(LS+c,JSON.stringify(S[KEY[c]]))}catch{}};
+async function put(col,id,data){
+  if(S.db){await S.db.collection(col).doc(id).set(data);return}
+  const k=KEY[col],a=S[k].filter(x=>x.id!==id);a.push({id,...data});S[k]=a;sortAll();lsPut(col);render();
+}
+async function del(col,id){
+  if(S.db){await S.db.collection(col).doc(id).delete();return}
+  S[KEY[col]]=S[KEY[col]].filter(x=>x.id!==id);lsPut(col);render();
+}
+const sortAll=()=>{S.snaps.sort((a,b)=>(b.savedAt||'')>(a.savedAt||'')?1:-1);S.ranks.sort((a,b)=>a.date<b.date?-1:1);S.services.sort((a,b)=>(a.name||'')>(b.name||'')?1:-1)};
+const banner=(t,cls='note')=>{const b=$('#banner');b.innerHTML=t?`<div class="${cls}">${esc(t)}</div>`:''};
+const errMsg=e=>e&&e.code==='quota_exceeded'?'Penyimpanan penuh. Hapus laporan atau catatan lama dulu.':'Gagal menyimpan: '+((e&&e.message)||e);
+
+/* ---------- tab ---------- */
+function route(){
+  const h=location.hash.slice(1);S.view=['laporan','ranking','panduan'].includes(h)?h:'laporan';
+  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===S.view));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===S.view));
+  render();
+}
+addEventListener('hashchange',route);
+
+/* ---------- tempel & baca ---------- */
+function currentSnap(){return S.snaps.find(s=>s.id===S.sel)||S.snaps[0]||null}
+async function readPaste(){
+  const t=$('#paste').value,msg=$('#pmsg');
+  if(!t.trim()){msg.textContent='Kotaknya masih kosong.';return}
+  const kind=detect(t);
+  if(!kind){msg.textContent='Halaman ini belum dikenali. Pastikan kamu menyalin seluruh halaman Stats, Etsy Ads, atau Search terms.';return}
+  const now=new Date().toISOString();
+  try{
+    if(kind==='stats'){
+      const p=parseStats(t);
+      if(p.visits==null){msg.textContent='Angka kunjungan tidak terbaca. Coba salin ulang seluruh halaman.';return}
+      const id='s-'+today()+'-'+slug(p.range);
+      const old=S.snaps.find(s=>s.id===id);
+      const lst=new Map((old&&old.listings||[]).map(l=>[l.title,l]));p.listings.forEach(l=>lst.set(l.title,l));
+      const doc={...(old||{}),...p,listings:[...lst.values()],day:today(),savedAt:now};
+      delete doc.id;await put('snapshots',id,doc);S.sel=id;
+      msg.textContent=`Statistik terbaca: ${p.range}, ${p.visits} kunjungan, ${p.listings.length} listing${old?' (digabung dengan tempelan sebelumnya)':''}.`;
+    }else{
+      let s=currentSnap();let id=s?s.id:'s-'+today()+'-data';
+      const doc=s?{...s}:{range:'Data '+today(),day:today(),listings:[]};delete doc.id;doc.savedAt=doc.savedAt||now;
+      if(kind==='ads'){doc.ads=parseAds(t);msg.textContent=`Data iklan terbaca (${doc.ads.range||'periode tidak tertulis'}): $${doc.ads.spend} dibelanjakan, ${doc.ads.orders} pesanan. Disimpan di laporan "${doc.range}".`}
+      else{const nt=parseTerms(t),m={...(doc.terms||{})};for(const k in nt)m[k]=Math.max(m[k]||0,nt[k]);doc.terms=m;msg.textContent=`${Object.keys(nt).length} kata pencarian terbaca (total ${Object.keys(m).length}). Disimpan di laporan "${doc.range}".`}
+      await put('snapshots',id,doc);S.sel=id;
+    }
+    $('#paste').value='';
+  }catch(e){msg.textContent=errMsg(e)}
+}
+
+/* ---------- laporan ---------- */
+const chg=(a,b,unit='%',inv=false)=>{const p=pct(a,b);if(p==null)return'<span class="chg mut">belum ada pembanding</span>';const up=p>=0;return`<span class="chg ${(up!==inv)?'u':'d'}">${up?'▲':'▼'} ${fmt(Math.abs(p))}${unit} dari ${fmt(b,b<10?1:0)}</span>`};
+function finding(s,r){
+  const dv=pct(r.visits,r.visitsPrev);
+  if(r.visits>=100&&r.conv!=null&&r.conv<1)return['Banyak yang mampir, sedikit yang membeli.',`${fmt(r.visits)} kunjungan menghasilkan ${fmt(r.orders)} pesanan. Fokus utama: meyakinkan pengunjung untuk membeli.`];
+  if(dv!=null&&dv<=-20)return[`Pengunjung turun ${fmt(Math.abs(dv))}% dari periode sebelumnya.`,'Cari tahu kata kunci mana yang turun di tab Peta ranking.'];
+  if(dv!=null&&dv>=20)return[`Pengunjung naik ${fmt(dv)}% dari periode sebelumnya.`,'Apa pun yang kamu ubah terakhir, sepertinya berhasil.'];
+  if(r.orders>0)return[`${fmt(r.orders)} pesanan senilai ${money(r.revenue)} di periode ini.`,`Konversi ${fmt(r.conv,2)}% dari ${fmt(r.visits)} kunjungan.`];
+  return['Belum ada pesanan di periode ini.',`${fmt(r.visits)} kunjungan tercatat.`];
+}
+function renderReport(){
+  const sel=$('#snap');
+  sel.innerHTML=S.snaps.map(s=>`<option value="${esc(s.id)}">${esc(s.range)} · disimpan ${esc((s.day||'').split('-').reverse().join('/'))}</option>`).join('')||'<option value="">Belum ada laporan</option>';
+  const s=currentSnap();if(s)sel.value=s.id;
+  $('#snapdel').classList.toggle('hide',!s);
+  const box=$('#report');
+  if(!s){$('#snapinfo').textContent='';box.innerHTML='<div class="card"><h2>Belum ada data</h2><p>Mulai dengan menempelkan halaman Stats Etsy (30 hari terakhir) di kotak di atas.</p></div>';return}
+  $('#snapinfo').textContent=[s.visits!=null&&'Statistik',s.ads&&'Iklan',s.terms&&Object.keys(s.terms).length+' kata pencarian'].filter(Boolean).join(' · ')+' tersimpan.';
+  const r=calc(s),[h,sub]=finding(s,r),R=recs(s);
+  let o='';
+  if(s.visits!=null){
+    o+=`<div class="card"><small>${esc(s.range)}</small><div class="find">${esc(h)}</div><p class="mut">${esc(sub)}</p>
+    <div class="grid kpis" style="margin-top:14px">
+    <div class="kpi"><span>Kunjungan</span><b>${fmt(r.visits)}</b>${chg(r.visits,r.visitsPrev)}</div>
+    <div class="kpi"><span>Pesanan</span><b>${fmt(r.orders)}</b>${chg(r.orders,r.ordersPrev)}</div>
+    <div class="kpi"><span>Konversi</span><b>${fmt(r.conv,2)}%</b>${r.convPrev!=null?`<span class="chg ${r.conv>=r.convPrev?'u':'d'}">${r.conv>=r.convPrev?'▲':'▼'} sebelumnya ${fmt(r.convPrev,2)}%</span>`:''}</div>
+    <div class="kpi"><span>Pendapatan</span><b>${money(r.revenue)}</b>${chg(r.revenue,r.revenuePrev)}</div>
+    </div></div>`;
+  }
+  o+=`<div class="grid g2"><div class="card"><h2>Langkah yang disarankan</h2>${R.length?R.map(x=>`<div class="rec l${x.lvl}"><h3>${esc(x.t)}</h3><p class="mut">${esc(x.why)}</p><ul>${x.steps.map(st=>`<li>${esc(st)}</li>`).join('')}</ul></div>`).join(''):'<p>Belum ada masalah yang terdeteksi dari data ini.</p>'}
+  <div id="ai" class="${S.sample?'':'hide'}"><button class="ghost" id="aibtn">Minta penjelasan tambahan dari Claude</button><p id="aiout" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
+  <div class="grid" style="align-content:start">`;
+  if(s.series&&s.series.visits){
+    o+=`<div class="card"><h2>Kunjungan per hari</h2><div class="leg"><span><i style="background:var(--br)"></i>Periode ini</span><span><i style="background:var(--mut);opacity:.6"></i>Periode sebelumnya</span></div><div class="fig"><svg id="vchart"></svg></div></div>`;
+  }
+  if(s.visits!=null){
+    const f=[['Kunjungan toko',s.visits],['Listing dilihat',s.listingViews],['Disimpan favorit',s.favorites],['Keranjang ditinggal',s.carts],['Pesanan',r.orders]].filter(x=>x[1]!=null);
+    const mx=Math.max(...f.map(x=>x[1]),1);
+    o+=`<div class="card"><h2>Dari mampir sampai membeli</h2>${f.map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${Math.max(1.5,v/mx*100)}%"></i><em>${fmt(v)}</em></div>`).join('')}</div>`;
+  }
+  const src=Object.entries(s.sources||{});
+  if(src.length){const T=src.reduce((a,b)=>a+b[1],0)||1,mx=Math.max(...src.map(x=>x[1]),1);const nm={'Etsy app and pages':'Halaman & aplikasi Etsy','Etsy Search':'Pencarian Etsy','Etsy marketing and SEO':'Promosi Etsy & Google','Direct and referral traffic':'Link langsung','Social Media':'Media sosial','Etsy Ads':'Iklan Etsy','Other traffic':'Lainnya'};
+    o+=`<div class="card"><h2>Dari mana pengunjung datang</h2>${src.sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span>${esc(nm[k]||k)}</span><i style="width:${Math.max(1.5,v/mx*100)}%"></i><em>${fmt(v/T*100)}%</em></div>`).join('')}</div>`}
+  o+='</div></div>';
+  if((s.listings||[]).length){
+    o+=`<div class="card"><h2>Listing</h2><p class="mut">"Disukai, belum dibeli" artinya orang tertarik tapi ada yang membuat mereka ragu: harga, kejelasan isi, atau kepercayaan.</p><div class="scroll"><table class="stack"><thead><tr><th>Listing</th><th class="n">Dilihat</th><th class="n">Favorit</th><th class="n">Pesanan</th><th class="n">Konversi</th><th>Status</th></tr></thead><tbody>${s.listings.slice().sort((a,b)=>b.views-a.views).map(l=>{const[lb,c]=listingLabel(l);return`<tr><td>${esc(l.title)}</td><td class="n">${fmt(l.views)}</td><td class="n">${fmt(l.favs)}</td><td class="n">${fmt(l.orders)}</td><td class="n">${l.views?fmt(l.orders/l.views*100,1)+'%':'—'}</td><td><span class="tag ${c}">${lb}</span></td></tr>`}).join('')}</tbody></table></div></div>`;
+  }
+  if(s.ads){const a=s.ads,ctr=a.views?a.clicks/a.views*100:null,cpc=a.clicks?a.spend/a.clicks:null;
+    o+=`<div class="card"><h2>Iklan Etsy</h2><p class="mut">${esc(a.range)}</p><div class="grid kpis">
+    <div class="kpi"><span>Biaya</span><b>${money(a.spend)}</b></div><div class="kpi"><span>Klik</span><b>${fmt(a.clicks)}</b><span>${ctr!=null?fmt(ctr,1)+'% dari tayangan':''}</span></div>
+    <div class="kpi"><span>Biaya per klik</span><b>${cpc!=null?money(cpc):'—'}</b></div><div class="kpi"><span>Pesanan dari iklan</span><b>${fmt(a.orders)}</b><span>ROAS ${fmt(a.roas,2)}</span></div></div>
+    ${(a.rows||[]).length?`<div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>Listing diiklankan</th><th class="n">Tayang</th><th class="n">Klik</th><th class="n">Rasio klik</th><th class="n">Biaya</th><th class="n">Pesanan</th></tr></thead><tbody>${a.rows.map(x=>`<tr><td>${esc(x.title)}</td><td class="n">${fmt(x.views)}</td><td class="n">${fmt(x.clicks)}</td><td class="n">${fmt(x.ctr,1)}%</td><td class="n">${money(x.spend)}</td><td class="n">${fmt(x.orders)}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`}
+  if(s.terms&&Object.keys(s.terms).length){
+    const allTags=S.services.flatMap(v=>v.tags||[]);
+    const rows=Object.entries(s.terms).sort((a,b)=>b[1]-a[1]);
+    o+=`<div class="card"><h2>Kata pencarian pembeli</h2><p class="mut">Kata yang diketik pembeli sebelum masuk ke tokomu. Kata yang belum dipakai sebagai tag di service mana pun ditandai. Daftar tag diambil dari tab Peta ranking.</p><div class="scroll"><table class="stack"><thead><tr><th>Kata</th><th class="n">Kunjungan</th><th>Sudah jadi tag?</th></tr></thead><tbody>${rows.map(([k,v])=>{const hit=allTags.some(t=>match(t,k));return`<tr><td>${esc(k)}</td><td class="n">${fmt(v)}</td><td>${allTags.length?(hit?'<span class="tag ok">Ya</span>':'<span class="tag hot">Belum</span>'):'<span class="mut">isi tag di Peta ranking</span>'}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  }
+  box.innerHTML=o;
+  drawVisits(s);
+  const ab=$('#aibtn');if(ab)ab.onclick=()=>explain(s,r,R);
+}
+let ro=null;
+function drawVisits(s){
+  const svg=$('#vchart');if(ro){ro.disconnect();ro=null}if(!svg)return;
+  const rows=s.series.visits;
+  const draw=()=>{
+    const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+    const L=34,B=24,T=10,mx=Math.max(...rows.flatMap(r=>[r[1],r[3]]),1);
+    const x=i=>L+(W-L-8)*(rows.length>1?i/(rows.length-1):0),y=v=>T+(H-T-B)*(1-v/mx);
+    const line=(k)=>rows.map((r,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(r[k]).toFixed(1)).join('');
+    const ticks=[0,Math.round(mx/2),mx];const step=W<520?Math.ceil(rows.length/4):Math.ceil(rows.length/7);
+    svg.innerHTML=ticks.map(t=>`<line x1="${L}" x2="${W-8}" y1="${y(t)}" y2="${y(t)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${t}</text>`).join('')
+      +rows.map((r,i)=>i%step?'':`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${esc(r[0])}</text>`).join('')
+      +`<path d="${line(3)}" fill="none" stroke="currentColor" opacity=".35" stroke-width="2" stroke-dasharray="4 4"/><path d="${line(1)}" fill="none" style="stroke:var(--br)" stroke-width="2.5"/>`;
+  };
+  ro=new ResizeObserver(draw);ro.observe(svg);draw();
+}
+async function explain(s,r,R){
+  const out=$('#aiout'),btn=$('#aibtn');btn.disabled=true;out.textContent='Sedang menulis…';
+  const data={periode:s.range,kunjungan:r.visits,kunjungan_sebelumnya:r.visitsPrev,pesanan:r.orders,pesanan_sebelumnya:r.ordersPrev,konversi_persen:r.conv,pendapatan:r.revenue,favorit:s.favorites,keranjang_ditinggal:s.carts,sumber:s.sources,listing:(s.listings||[]).slice(0,10),iklan:s.ads?{biaya:s.ads.spend,klik:s.ads.clicks,pesanan:s.ads.orders}:null,kata_pencarian:s.terms,temuan_otomatis:R.map(x=>x.t)};
+  try{
+    const res=await S.sample(`Kamu membantu pemilik toko Etsy yang menjual jasa pembuatan model VTuber dan PNGTuber. Ia masih pemula dalam membaca data. Berikut data tokonya dalam JSON:\n${JSON.stringify(data)}\n\nTulis dalam bahasa Indonesia yang sederhana, tanpa istilah teknis yang tidak dijelaskan, tanpa markdown: 1) satu paragraf pendek tentang kondisi toko sekarang dan penyebab paling mungkin, 2) tiga langkah konkret yang bisa dikerjakan minggu ini, diberi nomor. Maksimal 180 kata. Jangan mengarang angka yang tidak ada di data.`,{onText:({text})=>{out.textContent=text}});
+    out.textContent=res.text;
+  }catch(e){out.textContent=e&&e.code==='rate_limited'?'Sedang terlalu banyak permintaan. Coba lagi beberapa menit lagi.':'Penjelasan tambahan tidak tersedia sekarang.';if(e&&e.code==='not_granted')$('#ai').classList.add('hide')}
+  btn.disabled=false;
+}
+
+/* ---------- ranking ---------- */
+const pageLbl=p=>p>10?'Tidak ketemu':'Hal. '+p;
+const posLbl=e=>e?pageLbl(e.page)+(e.page<=10&&e.pos?' #'+e.pos:''):'—';
+function moveLbl(old,cur){
+  if(!old)return'<span class="mut">belum ada data</span>';
+  const d=old.page-cur.page;
+  if(d>0)return`<span class="chg u">▲ naik ${d} hal.</span>`;
+  if(d<0)return`<span class="chg d">▼ turun ${-d} hal.</span>`;
+  if(old.pos&&cur.pos&&old.pos!==cur.pos)return old.pos>cur.pos?`<span class="chg u">▲ naik ${old.pos-cur.pos} posisi</span>`:`<span class="chg d">▼ turun ${cur.pos-old.pos} posisi</span>`;
+  return'<span class="chg mut">tetap</span>';
+}
+function spark(list){
+  const W=120,H=30,n=list.length;if(n<2)return'';
+  const x=i=>2+(W-4)*i/(n-1),y=p=>3+(H-6)*(Math.min(p,11)-1)/10;
+  return`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="tren halaman"><path d="${list.map((e,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(e.page).toFixed(1)).join('')}" fill="none" style="stroke:var(--br)" stroke-width="2"/><circle cx="${x(n-1)}" cy="${y(list[n-1].page)}" r="3" style="fill:var(--mag)"/></svg>`;
+}
+const thumbImg=id=>id?`<img class="thumb" src="/_blob/${encodeURIComponent(id)}" alt="">`:'<span class="thumb"></span>';
+function latestTerms(){const s=S.snaps.find(x=>x.terms&&Object.keys(x.terms).length);return s?s.terms:{}}
+function renderRank(){
+  const rs=$('#rsvc'),cur=rs.value;
+  rs.innerHTML=S.services.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('')||'<option value="">Tambahkan service dulu</option>';
+  if(S.services.some(v=>v.id===cur))rs.value=cur;
+  if(!kwDirty)renderKwRows();
+  const box=$('#rank');
+  if(!S.services.length){box.innerHTML='<div class="card"><h2>Belum ada service</h2><p>Tambahkan service pertama di formulir di atas: nama, judul, tag, kata kunci yang ingin dipantau, dan thumbnail.</p></div>';return}
+  const terms=latestTerms();
+  box.innerHTML=S.services.map(v=>{
+    const rk=S.ranks.filter(r=>r.serviceId===v.id);
+    const byKw={};rk.forEach(r=>(byKw[r.keyword]=byKw[r.keyword]||[]).push(r));
+    const kws=[...new Set([...(v.keywords||[]),...Object.keys(byKw)])];
+    const kwRows=kws.map(k=>{const l=byKw[k];if(!l)return`<tr><td>${esc(k)}</td><td colspan="4" class="mut">belum dicek</td></tr>`;const st=keyStats(l);return`<tr><td>${esc(k)}</td><td class="n"><b>${posLbl(st.last)}</b><br><small>${esc(st.last.date)}</small></td><td>${moveLbl(st.w,st.last)}</td><td>${moveLbl(st.m,st.last)}</td><td>${spark(st.list)}</td></tr>`}).join('');
+    const tagRows=(v.tags||[]).map(t=>{
+      const sv=Object.entries(terms).filter(([k])=>match(t,k)).reduce((a,[,n])=>a+n,0);
+      const lat=Object.entries(byKw).filter(([k])=>match(t,k)).map(([,l])=>keyStats(l).last.page);
+      const best=lat.length?Math.min(...lat):null;
+      const[lb,c]=sv>0||(best&&best<=3)?['Berhasil','ok']:best&&best<=10?['Muncul','']:lat.length?['Belum muncul','hot']:['Belum terbukti',''];
+      return`<tr><td>${esc(t)}</td><td class="n">${sv||'—'}</td><td class="n">${best?pageLbl(best):'—'}</td><td><span class="tag ${c}">${lb}</span></td></tr>`}).join('');
+    const ver=(key)=>{const g={};rk.forEach(r=>{const k=r[key]||'';if(!k)return;(g[k]=g[k]||[]).push(r)});return Object.entries(g).map(([k,l])=>({k,n:l.length,avg:l.reduce((a,e)=>a+Math.min(e.page,11),0)/l.length,from:l[0].date,to:l[l.length-1].date})).sort((a,b)=>a.avg-b.avg)};
+    const tv=ver('title'),hv=ver('thumbId');
+    return`<div class="card"><div class="svc">${thumbImg(v.thumbId)}<div style="flex:1"><h2 style="margin-bottom:4px">${esc(v.name)}</h2><p class="mut" style="margin:0">${esc(v.title)}</p>${/^https:\/\//.test(v.url||'')?`<a href="${esc(v.url)}" target="_blank" rel="noopener">Buka listing</a>`:''}</div>
+    <div class="row"><button class="ghost sm" data-edit="${esc(v.id)}">Ubah</button><button class="ghost sm" data-delsvc="${esc(v.id)}">Hapus</button></div></div>
+    <h3 style="margin-top:18px">Posisi per kata kunci</h3><div class="scroll"><table class="stack"><thead><tr><th>Kata kunci</th><th class="n">Terakhir</th><th>vs 7 hari</th><th>vs 30 hari</th><th>Tren</th></tr></thead><tbody>${kwRows||'<tr><td colspan="5" class="mut">Belum ada kata kunci.</td></tr>'}</tbody></table></div>
+    <div class="grid g2" style="margin-top:18px"><div><h3>Tag mana yang berhasil</h3><p class="mut" style="font-size:14px">"Berhasil": ada pembeli yang datang lewat kata itu, atau kata kunci yang cocok ada di halaman 1–3.</p><div class="scroll"><table class="stack"><thead><tr><th>Tag</th><th class="n">Kunjungan dari pencarian</th><th class="n">Posisi terbaik</th><th>Status</th></tr></thead><tbody>${tagRows||'<tr><td colspan="4" class="mut">Belum ada tag.</td></tr>'}</tbody></table></div></div>
+    <div><h3>Judul & thumbnail yang dicoba</h3><p class="mut" style="font-size:14px">Rata-rata halaman selama versi itu dipakai. Makin kecil makin baik.</p>
+    ${tv.length?tv.map((x,i)=>`<p><span class="tag ${i===0&&tv.length>1?'ok':''}">rata-rata hal. ${fmt(x.avg,1)}</span> ${esc(x.k)}<br><small>${x.n} catatan, ${esc(x.from)} – ${esc(x.to)}</small></p>`).join(''):'<p class="mut">Belum ada catatan.</p>'}
+    ${hv.length?`<div class="row">${hv.map((x,i)=>`<div style="text-align:center">${thumbImg(x.k)}<br><small class="${i===0&&hv.length>1?'':'mut'}">hal. ${fmt(x.avg,1)}${i===0&&hv.length>1?' · terbaik':''}</small></div>`).join('')}</div>`:''}</div></div>
+    <details style="margin-top:14px"><summary>Riwayat catatan (${rk.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>Tanggal</th><th>Kata kunci</th><th>Posisi</th><th></th></tr></thead><tbody>${rk.slice().reverse().map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.keyword)}</td><td>${posLbl(e)}</td><td><button class="ghost sm" data-delrank="${esc(e.id)}">Hapus</button></td></tr>`).join('')}</tbody></table></div></details></div>`}).join('');
+}
+let kwDirty=false;
+function renderKwRows(){
+  const v=S.services.find(x=>x.id===$('#rsvc').value),box=$('#rkws');
+  if(!v){box.innerHTML='';$('#rnew').innerHTML='';return}
+  const opts='<option value="">—</option>'+[1,2,3,4,5,6,7,8,9,10].map(p=>`<option value="${p}">Halaman ${p}</option>`).join('')+'<option value="11">Tidak ketemu</option>';
+  box.innerHTML=(v.keywords||[]).map((k,i)=>`<div class="kw"><span>${esc(k)}</span><select data-kw="${i}" aria-label="Halaman untuk ${esc(k)}">${opts}</select><input type="number" min="1" max="100" data-pos="${i}" placeholder="No." aria-label="Urutan di halaman"></div>`).join('')||'<p class="mut">Service ini belum punya kata kunci. Tambahkan lewat tombol Ubah, atau isi kata kunci lain di bawah.</p>';
+  $('#rnew').innerHTML=`<input id="rnewkw" placeholder="Kata kunci lain (opsional)" aria-label="Kata kunci lain"><select id="rnewpg" aria-label="Halaman">${opts}</select><input type="number" min="1" max="100" id="rnewpos" placeholder="No." aria-label="Urutan">`;
+  kwDirty=false;
+}
+async function saveRanks(){
+  const v=S.services.find(x=>x.id===$('#rsvc').value),msg=$('#rmsg'),date=$('#rdate').value||today();
+  if(!v){msg.textContent='Pilih service dulu.';return}
+  const items=[];
+  (v.keywords||[]).forEach((k,i)=>{const p=+document.querySelector(`[data-kw="${i}"]`).value;if(p)items.push([k,p,+document.querySelector(`[data-pos="${i}"]`).value||null])});
+  const nk=($('#rnewkw')||{value:''}).value.trim().toLowerCase(),np=+($('#rnewpg')||{}).value;
+  if(nk&&np)items.push([nk,np,+$('#rnewpos').value||null]);
+  if(!items.length){msg.textContent='Pilih halaman untuk minimal satu kata kunci.';return}
+  try{
+    for(const[k,p,pos]of items)await put('ranks','r-'+v.id+'-'+slug(k)+'-'+date,{serviceId:v.id,keyword:k,date,page:p,pos:p>10?null:pos,title:v.title||'',tags:v.tags||[],thumbId:v.thumbId||''});
+    if(nk&&np&&!(v.keywords||[]).includes(nk)){const nv={...v,keywords:[...(v.keywords||[]),nk]};delete nv.id;await put('services',v.id,nv)}
+    msg.textContent=`${items.length} posisi tersimpan untuk ${date}.`;kwDirty=false;renderKwRows();
+  }catch(e){msg.textContent=errMsg(e)}
+}
+const splitList=s=>[...new Set(s.split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
+function tagCount(){const t=splitList($('#stags').value);const long=t.filter(x=>x.length>20);$('#stagc').textContent=`${t.length}/13${long.length?' · lebih dari 20 huruf: '+long.join(', '):''}`}
+function editSvc(id){
+  const v=S.services.find(x=>x.id===id);if(!v)return;
+  $('#sid').value=v.id;$('#sname').value=v.name||'';$('#surl').value=v.url||'';$('#stitle').value=v.title||'';$('#stags').value=(v.tags||[]).join(', ');$('#skw').value=(v.keywords||[]).join(', ');$('#sftitle').textContent='Ubah service';tagCount();
+  $('#sname').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function resetSvc(){['#sid','#sname','#surl','#stitle','#stags','#skw','#sthumb'].forEach(s=>$(s).value='');$('#sftitle').textContent='Tambah service';$('#stagc').textContent=''}
+async function saveSvc(){
+  const msg=$('#smsg'),name=$('#sname').value.trim();if(!name){msg.textContent='Isi nama service.';return}
+  const id=$('#sid').value||'v-'+slug(name)+'-'+Date.now().toString(36);
+  const old=S.services.find(x=>x.id===id)||{};
+  const doc={name,url:$('#surl').value.trim(),title:$('#stitle').value.trim(),tags:splitList($('#stags').value),keywords:splitList($('#skw').value),thumbId:old.thumbId||'',updatedAt:new Date().toISOString()};
+  try{
+    const f=$('#sthumb').files[0];
+    if(f){if(!S.assets){msg.textContent='Thumbnail hanya bisa diunggah oleh pemilik atau editor halaman ini.';return}msg.textContent='Mengunggah thumbnail…';doc.thumbId=(await S.assets.upload(f)).id}
+    await put('services',id,doc);msg.textContent='Tersimpan.';resetSvc();kwDirty=false;
+  }catch(e){msg.textContent=errMsg(e)}
+}
+
+/* ---------- istilah ---------- */
+const GL=[['Kunjungan (Visits)','Berapa kali orang membuka tokomu atau salah satu listingmu.'],['Konversi','Dari 100 kunjungan, berapa yang berakhir dengan pesanan. 1% berarti 1 pesanan per 100 kunjungan.'],['Nilai pesanan rata-rata','Rata-rata uang per pesanan.'],['Favorit','Orang menekan ikon hati. Tanda tertarik, belum tentu membeli.'],['Keranjang ditinggal','Sudah dimasukkan ke keranjang tapi belum dibayar.'],['Tayangan iklan','Berapa kali iklanmu muncul di layar orang.'],['Rasio klik (CTR)','Dari 100 tayangan, berapa yang diklik. Di bawah 1% berarti foto atau judul kurang menarik.'],['ROAS','Penjualan dibagi biaya iklan. ROAS 3 berarti setiap $1 iklan menghasilkan $3 penjualan.'],['Kata pencarian','Kata yang diketik pembeli di Etsy sebelum menemukan tokomu.'],['Halaman pencarian','Etsy menampilkan sekitar 48 listing per halaman. Halaman 1 adalah posisi terbaik.']];
+$('#gloss').innerHTML=GL.map(([a,b])=>`<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('');
+
+
+const BM="javascript:(()=>{const t=document.body.innerText;const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();const done=()=>alert('Data Etsy tersalin ('+t.length+' huruf). Tempel di Peta Toko Etsy dengan Ctrl+V.');if(ok)return done();navigator.clipboard.writeText(t).then(done,()=>alert('Gagal menyalin. Coba klik sekali di halaman lalu ulangi.'))})();";
+$('#bmcode').value=BM;
+$('#bmcopy').onclick=async()=>{try{await navigator.clipboard.writeText(BM);$('#bmmsg').textContent='Kode tersalin.'}catch{$('#bmcode').select();$('#bmmsg').textContent='Salin manual: kode di bawah sudah dipilih, tekan Ctrl+C.'}};
+/* ---------- render & event ---------- */
+function render(){if(S.view==='laporan')renderReport();else if(S.view==='ranking')renderRank()}
+$('#read').onclick=readPaste;
+$('#snap').onchange=e=>{S.sel=e.target.value;renderReport()};
+let delArm=false;
+$('#snapdel').onclick=async e=>{const s=currentSnap();if(!s)return;if(!delArm){delArm=true;e.target.textContent='Yakin? Klik sekali lagi';setTimeout(()=>{delArm=false;e.target.textContent='Hapus laporan ini'},4000);return}delArm=false;e.target.textContent='Hapus laporan ini';try{await del('snapshots',s.id);S.sel=''}catch(x){banner(errMsg(x))}};
+$('#rdate').value=today();
+$('#rsvc').onchange=()=>{kwDirty=false;renderKwRows()};
+document.addEventListener('input',e=>{if(e.target.closest('#rkws,#rnew'))kwDirty=true});
+$('#rsave').onclick=saveRanks;$('#ssave').onclick=saveSvc;$('#sreset').onclick=resetSvc;$('#stags').oninput=tagCount;
+const armed=new Set();
+$('#rank').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.edit){editSvc(b.dataset.edit);return}
+  const id=b.dataset.delsvc||b.dataset.delrank;if(!id)return;
+  if(!armed.has(id)){armed.add(id);b.textContent='Yakin?';setTimeout(()=>{armed.delete(id);b.textContent='Hapus'},4000);return}
+  armed.delete(id);
+  try{if(b.dataset.delsvc){await del('services',id);for(const r of S.ranks.filter(r=>r.serviceId===id))await del('ranks',r.id)}else await del('ranks',id)}catch(x){banner(errMsg(x))}
+});
+route();
+
+/* ---------- mulai ---------- */
+(async()=>{
+  const use=window.claude&&window.claude.use?n=>window.claude.use(n).catch(()=>null):async()=>null;
+  const[db,assets,sample]=await Promise.all([use('db'),use('assets'),use('sample')]);
+  S.assets=assets;S.sample=sample;
+  if(!db){S.local=true;for(const c in KEY)S[KEY[c]]=lsGet(c);sortAll();banner('Penyimpanan bersama belum tersedia, jadi data hanya tersimpan di browser ini.');render();return}
+  S.db=db;
+  const timer=setTimeout(()=>banner('Data belum bisa dimuat. Periksa koneksi; halaman akan memuat sendiri begitu tersambung.'),10000);
+  const sub=(col,q)=>q.onSnapshot(sn=>{S[KEY[col]]=sn.docs.map(d=>({id:d.id,...d.data()}));sortAll();if(!sn.metadata.fromCache){clearTimeout(timer);banner('')}render()},e=>{clearTimeout(timer);banner('Data tidak bisa dimuat: '+(e.message||e.code))});
+  sub('snapshots',db.collection('snapshots').orderBy('savedAt','desc').limit(100));
+  sub('services',db.collection('services'));
+  sub('ranks',db.collection('ranks').orderBy('date','desc').limit(1000));
+})();
+}
+
+</script>
+</body>
+</html>

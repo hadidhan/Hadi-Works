@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIF Shrink</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fdba74%22/%3E%3Cstop offset=%221%22 stop-color=%22%23db2777%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Crect x=%2222%22 y=%2222%22 width=%2220%22 height=%2220%22 rx=%224%22 fill=%22%23fff%22/%3E%3Cpath d=%22M10 10l9 9M54 10l-9 9M10 54l9-9M54 54l-9-9%22 stroke=%22%23fff%22 stroke-width=%225%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M19 12v7h-7M45 12v7h7M19 52v-7h-7M45 52v-7h7%22 stroke=%22%23fff%22 stroke-width=%224%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f0,#141812);--ink:light-dark(#1d2618,#e8efe2);--soft:light-dark(#5d6b55,#9fb093);--card:light-dark(#fff,#1d2419);--line:light-dark(#e0e7d8,#2e3828);--acc:light-dark(#2f8a2f,#8fe08f);--acc2:#a3e635;--warn:light-dark(#b45309,#f5b96b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.1}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:linear-gradient(120deg,#a3e635,#16a34a);color:#0f2a0f;padding:22px clamp(16px,4vw,40px)}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:6px 0 0;max-width:60ch}
+main{max-width:1200px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 60px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;display:block}
+.drop.over{border-color:var(--acc)}
+.drop b{display:block;font-size:18px}
+.drop span{color:var(--soft);font-size:14px}
+label.f{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=number],select{height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-width:0}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:var(--bg);font-weight:700;cursor:pointer}
+.go:disabled{opacity:.5;cursor:default}
+.ghost{height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font-size:20px;line-height:1.2}
+.stats span{font-size:13px;color:var(--soft)}
+.pv{background:repeating-conic-gradient(light-dark(#e8ebe4,#262c22) 0 25%,transparent 0 50%) 0 0/20px 20px;border-radius:12px;min-height:200px;display:grid;place-items:center;overflow:hidden}
+.pv img{max-width:100%;max-height:60vh;display:block}
+.msg{font-size:14px;color:var(--soft);min-height:20px;margin-top:10px}
+.msg.warn{color:var(--warn)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.hide{display:none!important}
+.chk{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+details summary{cursor:pointer;font-weight:600;margin-top:14px;min-height:32px}
+.hint{font-size:13px;color:var(--soft);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>GIF Shrink</h1>
+  <p>Make an animated GIF or WebP fit an upload limit, such as VGen's 8 MB. Everything runs on this device; nothing is uploaded.</p>
+</header>
+<main>
+  <section class="card">
+    <label class="drop" id="drop" for="file"><b>Open a GIF or WebP</b><span>Tap to choose, or drop a file here</span></label>
+    <input type="file" id="file" accept="image/gif,image/webp" hidden>
+    <div class="stats hide" id="inStats"></div>
+
+    <label class="f" for="target">Target size (MB)</label>
+    <div class="row">
+      <input type="number" id="target" min="0.5" step="0.5" value="8" style="width:110px">
+      <div class="seg" id="presets"><button type="button" data-mb="8">VGen 8</button><button type="button" data-mb="5">5</button><button type="button" data-mb="1">Twitch 1</button><button type="button" data-mb="0.25">Discord 256 KB</button></div>
+    </div>
+
+    <label class="f">Output</label>
+    <div class="seg" id="fmt"><button type="button" data-f="gif" aria-pressed="true">GIF</button><button type="button" data-f="webp" aria-pressed="false">WebP</button></div>
+    <p class="hint" id="webpNote"></p>
+
+    <label class="chk"><input type="checkbox" id="keepFps"> Keep every frame (only shrink size and colours)</label>
+    <label class="chk"><input type="checkbox" id="keepRes"> Keep full resolution (only drop frames and colours)</label>
+
+    <div class="row" style="margin-top:16px"><button class="go" id="auto" type="button" disabled>Shrink to fit</button></div>
+    <div class="bar"><i id="prog"></i></div>
+    <p class="msg" id="msg">Open a file to start.</p>
+
+    <details id="man"><summary>Manual settings</summary>
+      <label class="f" for="scale">Size: <span id="scaleV">100</span>%</label><input type="range" id="scale" min="20" max="100" step="5" value="100">
+      <label class="f" for="step">Keep 1 of every <span id="stepV">1</span> frames</label><input type="range" id="step" min="1" max="4" step="1" value="1">
+      <label class="f" for="qual"><span id="qualL">Colours</span>: <span id="qualV">256</span></label><input type="range" id="qual" min="0" max="5" step="1" value="0">
+      <div class="row" style="margin-top:14px"><button class="ghost" id="manGo" type="button" disabled>Make with these settings</button></div>
+    </details>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:20px">Result</h2>
+    <div class="stats" id="outStats"><div><span>Size</span><b>—</b></div></div>
+    <div class="pv" id="pv"><span class="hint">The result shows here.</span></div>
+    <div class="row" style="margin-top:14px"><a class="go hide" id="dl" style="display:inline-flex;align-items:center;text-decoration:none">Download</a><span class="hint" id="dlNote"></span></div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmtMB=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':Math.round(b/1024)+' KB';
+const tick=()=>new Promise(r=>setTimeout(r,0));
+let SRC=null,OUT=null,busy=false,fmt='gif';
+
+/* ---------- GIF decoder ---------- */
+function decodeGIF(buf){
+  const u=new Uint8Array(buf);let p=0;
+  const sig=String.fromCharCode(...u.subarray(0,6));if(!/^GIF8[79]a$/.test(sig))throw new Error('Not a GIF file.');
+  p=6;const W=u[p]|u[p+1]<<8,H=u[p+2]|u[p+3]<<8,pk=u[p+4],bgI=u[p+5];p+=7;
+  let gct=null;if(pk&0x80){const n=2<<(pk&7);gct=u.subarray(p,p+n*3);p+=n*3}
+  const frames=[];let canvas=new Uint8ClampedArray(W*H*4),gce={delay:10,trans:-1,disp:0};
+  while(p<u.length){
+    const b=u[p++];
+    if(b===0x3B)break;
+    if(b===0x21){const lab=u[p++];
+      if(lab===0xF9){p++;const f=u[p];gce={disp:(f>>2)&7,delay:u[p+1]|u[p+2]<<8,trans:f&1?u[p+3]:-1};p+=5}
+      else{while(u[p]){p+=u[p]+1}p++}
+      continue}
+    if(b!==0x2C)throw new Error('This GIF looks damaged.');
+    const x=u[p]|u[p+1]<<8,y=u[p+2]|u[p+3]<<8,w=u[p+4]|u[p+5]<<8,h=u[p+6]|u[p+7]<<8,ip=u[p+8];p+=9;
+    let ct=gct;if(ip&0x80){const n=2<<(ip&7);ct=u.subarray(p,p+n*3);p+=n*3}
+    const inter=!!(ip&0x40),mcs=u[p++];
+    let len=0,q=p;while(u[q]){len+=u[q];q+=u[q]+1}
+    const data=new Uint8Array(len);let o=0;while(u[p]){data.set(u.subarray(p+1,p+1+u[p]),o);o+=u[p];p+=u[p]+1}p++;
+    const idx=lzwDecode(mcs,data,w*h);
+    const before=gce.disp===3?canvas.slice():null;
+    const rows=inter?interlaceRows(h):null;
+    for(let r=0;r<h;r++){const sy=rows?rows[r]:r,ty=y+sy;if(ty>=H)continue;
+      for(let c=0;c<w;c++){const tx=x+c;if(tx>=W)continue;const k=idx[r*w+c];if(k===gce.trans||!ct||k*3>=ct.length)continue;
+        const j=(ty*W+tx)*4;canvas[j]=ct[k*3];canvas[j+1]=ct[k*3+1];canvas[j+2]=ct[k*3+2];canvas[j+3]=255}}
+    frames.push({rgba:canvas.slice(),delay:Math.max(gce.delay,2)});
+    if(gce.disp===2){for(let r=y;r<Math.min(H,y+h);r++)canvas.fill(0,(r*W+x)*4,(r*W+Math.min(W,x+w))*4)}
+    else if(gce.disp===3&&before)canvas=before;
+    gce={delay:10,trans:-1,disp:0};
+  }
+  if(!frames.length)throw new Error('No frames found in this GIF.');
+  return{W,H,frames};
+}
+function interlaceRows(h){const out=[];for(const [s,st] of [[0,8],[4,8],[2,4],[1,2]])for(let y=s;y<h;y+=st)out.push(y);return out}
+function lzwDecode(mcs,data,n){
+  const out=new Uint8Array(n),clear=1<<mcs,eoi=clear+1;
+  const pre=new Int32Array(4096),suf=new Uint8Array(4096),stk=new Uint8Array(4097);
+  for(let i=0;i<clear;i++){pre[i]=-1;suf[i]=i}
+  let size=mcs+1,mask=(1<<size)-1,avail=clear+2,old=-1,first=0,bits=0,acc=0,pi=0,o=0;
+  while(o<n){
+    while(bits<size){if(pi>=data.length)return out;acc|=data[pi++]<<bits;bits+=8}
+    let code=acc&mask;acc>>>=size;bits-=size;
+    if(code===clear){size=mcs+1;mask=(1<<size)-1;avail=clear+2;old=-1;continue}
+    if(code===eoi)break;
+    if(old===-1){out[o++]=suf[code];old=code;first=code;continue}
+    let c=code,sp=0;
+    if(code>=avail){stk[sp++]=first;c=old}
+    while(c>=clear){stk[sp++]=suf[c];c=pre[c]}
+    first=suf[c];stk[sp++]=first;
+    if(avail<4096){pre[avail]=old;suf[avail]=first;avail++;if((avail&mask)===0&&avail<4096){size++;mask=(1<<size)-1}}
+    old=code;while(sp&&o<n)out[o++]=stk[--sp];
+  }
+  return out;
+}
+/* WebP and other animations: browser ImageDecoder (Chrome, Edge) */
+async function decodeOther(file){
+  if(!('ImageDecoder' in window))throw new Error('This browser cannot read animated WebP. Open it in Chrome or Edge, or use a GIF.');
+  const dec=new ImageDecoder({data:file.stream(),type:file.type||'image/webp'});await dec.tracks.ready;
+  const n=dec.tracks.selectedTrack.frameCount,frames=[];let W=0,H=0;
+  for(let i=0;i<n;i++){const {image}=await dec.decode({frameIndex:i});W=image.displayWidth;H=image.displayHeight;
+    const c=new OffscreenCanvas(W,H),x=c.getContext('2d');x.drawImage(image,0,0);
+    frames.push({rgba:x.getImageData(0,0,W,H).data,delay:Math.max(2,Math.round((image.duration||100000)/10000))});image.close()}
+  dec.close();return{W,H,frames};
+}
+
+/* ---------- resize / frame drop ---------- */
+function prepare(src,scale,step){
+  const w=Math.max(1,Math.round(src.W*scale)),h=Math.max(1,Math.round(src.H*scale));
+  const big=document.createElement('canvas');big.width=src.W;big.height=src.H;const bx=big.getContext('2d');
+  const sm=document.createElement('canvas');sm.width=w;sm.height=h;const sx=sm.getContext('2d',{willReadFrequently:true});sx.imageSmoothingQuality='high';
+  const out=[];
+  for(let i=0;i<src.frames.length;i+=step){
+    let d=0;for(let k=i;k<Math.min(i+step,src.frames.length);k++)d+=src.frames[k].delay;
+    const f=src.frames[i];
+    if(scale===1)out.push({rgba:f.rgba,delay:d});
+    else{bx.putImageData(new ImageData(f.rgba,src.W,src.H),0,0);sx.clearRect(0,0,w,h);sx.drawImage(big,0,0,w,h);out.push({rgba:sx.getImageData(0,0,w,h).data,delay:d})}
+  }
+  return{W:w,H:h,frames:out};
+}
+
+/* ---------- GIF encoder: one shared palette, unchanged pixels become transparent ---------- */
+function buildPalette(frames,n,hasAlpha){
+  const box=[],stride=Math.max(1,Math.floor(frames.length*frames[0].rgba.length/4/60000));
+  let k=0;for(const f of frames){const d=f.rgba;for(let i=0;i<d.length;i+=4){if(k++%stride)continue;if(d[i+3]<128)continue;box.push(d[i]<<16|d[i+1]<<8|d[i+2])}}
+  const max=hasAlpha?n-1:n-1; // one slot kept for transparency
+  let boxes=[box.length?box:[0]];
+  while(boxes.length<max){
+    let bi=-1,best=-1,ch=0;
+    boxes.forEach((b,i)=>{if(b.length<2)return;let mn=[255,255,255],mx=[0,0,0];for(const c of b){const v=[c>>16&255,c>>8&255,c&255];for(let j=0;j<3;j++){if(v[j]<mn[j])mn[j]=v[j];if(v[j]>mx[j])mx[j]=v[j]}}
+      for(let j=0;j<3;j++){const r=(mx[j]-mn[j])*Math.sqrt(b.length);if(r>best){best=r;bi=i;ch=j}}});
+    if(bi<0)break;
+    const b=boxes[bi],sh=16-ch*8;b.sort((a,c)=>(a>>sh&255)-(c>>sh&255));const m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m));
+  }
+  return boxes.map(b=>{let r=0,g=0,bl=0;for(const c of b){r+=c>>16&255;g+=c>>8&255;bl+=c&255}const l=b.length||1;return[Math.round(r/l),Math.round(g/l),Math.round(bl/l)]});
+}
+function lzwEncode(idx,mcs,out){
+  out.push(mcs);const clear=1<<mcs,eoi=clear+1;let size=mcs+1,next=eoi+1,dict=new Map(),acc=0,bits=0,blk=[];
+  const emit=c=>{acc|=c<<bits;bits+=size;while(bits>=8){blk.push(acc&255);acc>>>=8;bits-=8;if(blk.length===255){out.push(255,...blk);blk=[]}}};
+  emit(clear);let cur=idx[0];
+  for(let i=1;i<idx.length;i++){const k=idx[i],key=cur*4096+k,v=dict.get(key);
+    if(v!==undefined){cur=v;continue}
+    emit(cur);
+    if(next<4096){dict.set(key,next++);if(next>(1<<size)&&size<12)size++}
+    else{emit(clear);dict=new Map();size=mcs+1;next=eoi+1}
+    cur=k}
+  emit(cur);emit(eoi);if(bits>0)blk.push(acc&255);if(blk.length)out.push(blk.length,...blk);out.push(0);
+}
+async function encodeGIF(v,colors,onp){
+  let hasAlpha=false;for(const f of v.frames){const d=f.rgba;for(let i=3;i<d.length;i+=16)if(d[i]<128){hasAlpha=true;break}if(hasAlpha)break}
+  const pal=buildPalette(v.frames,colors,hasAlpha),T=pal.length;
+  let bitsN=1;while((1<<bitsN)<T+1)bitsN++;const PN=1<<bitsN;
+  const cache=new Int16Array(32768).fill(-1);
+  const near=(r,g,b)=>{const key=(r>>3)<<10|(g>>3)<<5|b>>3;let v=cache[key];if(v>=0)return v;let bd=1e9;
+    for(let i=0;i<T;i++){const c=pal[i],d=(c[0]-r)**2*2+(c[1]-g)**2*4+(c[2]-b)**2*3;if(d<bd){bd=d;v=i}}cache[key]=v;return v};
+  const out=[];const push=(...a)=>{for(const x of a)out.push(x)};
+  const W=v.W,H=v.H;
+  push(71,73,70,56,57,97,W&255,W>>8,H&255,H>>8,0xF0|(bitsN-1),0,0);
+  for(let i=0;i<PN;i++){const c=pal[i]||[0,0,0];push(c[0],c[1],c[2])}
+  push(0x21,0xFF,11,...[...'NETSCAPE2.0'].map(c=>c.charCodeAt(0)),3,1,0,0,0);
+  let prev=null;
+  for(let fi=0;fi<v.frames.length;fi++){
+    const d=v.frames[fi].rgba,idx=new Uint8Array(W*H);
+    for(let i=0,j=0;i<W*H;i++,j+=4)idx[i]=d[j+3]<128?T:near(d[j],d[j+1],d[j+2]);
+    let x0=0,y0=0,x1=W-1,y1=H-1,frame=idx;
+    if(prev&&!hasAlpha){
+      x0=W;y0=H;x1=-1;y1=-1;
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(idx[i]!==prev[i]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+      if(x1<0){x0=0;y0=0;x1=0;y1=0}
+      const w=x1-x0+1,h=y1-y0+1;frame=new Uint8Array(w*h);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y+y0)*W+x+x0;frame[y*w+x]=idx[i]===prev[i]?T:idx[i]}
+    }
+    const w=x1-x0+1,h=y1-y0+1,dl=v.frames[fi].delay;
+    push(0x21,0xF9,4,((hasAlpha?2:1)<<2)|1,dl&255,dl>>8,T,0);
+    push(0x2C,x0&255,x0>>8,y0&255,y0>>8,w&255,w>>8,h&255,h>>8,0);
+    lzwEncode(frame,Math.max(2,bitsN),out);
+    prev=idx;
+    if(fi%4===0){onp&&onp(fi/v.frames.length);await tick()}
+  }
+  out.push(0x3B);
+  return new Blob([new Uint8Array(out)],{type:'image/gif'});
+}
+
+/* ---------- animated WebP: each frame encoded by the browser, then joined ---------- */
+let webpOK=null;
+async function canWebP(){if(webpOK!==null)return webpOK;const c=document.createElement('canvas');c.width=c.height=2;
+  const b=await new Promise(r=>c.toBlob(r,'image/webp',.8));webpOK=!!b&&b.type==='image/webp';return webpOK}
+function chunks(u8){const out=[],dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let p=12;
+  while(p+8<=u8.length){const id=String.fromCharCode(...u8.subarray(p,p+4)),n=dv.getUint32(p+4,true);out.push({id,data:u8.subarray(p+8,p+8+n)});p+=8+n+(n&1)}return out}
+function chunk(id,data){const n=data.length,b=new Uint8Array(8+n+(n&1));b.set([...id].map(c=>c.charCodeAt(0)));new DataView(b.buffer).setUint32(4,n,true);b.set(data,8);return b}
+const u24=v=>[v&255,v>>8&255,v>>16&255];
+async function encodeWebP(v,q,onp){
+  const c=document.createElement('canvas');c.width=v.W;c.height=v.H;const x=c.getContext('2d');
+  const parts=[];let alpha=false;
+  for(let i=0;i<v.frames.length;i++){
+    x.putImageData(new ImageData(v.frames[i].rgba,v.W,v.H),0,0);
+    const b=await new Promise(r=>c.toBlob(r,'image/webp',q));const u=new Uint8Array(await b.arrayBuffer());
+    const ch=chunks(u).filter(k=>k.id==='ALPH'||k.id==='VP8 '||k.id==='VP8L');if(ch.some(k=>k.id==='ALPH'||k.id==='VP8L'))alpha=true;
+    const body=[...ch.map(k=>chunk(k.id,k.data))],len=body.reduce((a,b)=>a+b.length,0);
+    const hd=new Uint8Array(16);hd.set([...u24(0),...u24(0),...u24(v.W-1),...u24(v.H-1),...u24(v.frames[i].delay*10),2]);
+    const fr=new Uint8Array(16+len);fr.set(hd);let o=16;for(const b2 of body){fr.set(b2,o);o+=b2.length}
+    parts.push(chunk('ANMF',fr));
+    if(i%3===0){onp&&onp(i/v.frames.length);await tick()}
+  }
+  const vp8x=new Uint8Array(10);vp8x.set([0x02|(alpha?0x10:0),0,0,0,...u24(v.W-1),...u24(v.H-1)]);
+  const all=[chunk('VP8X',vp8x),chunk('ANIM',new Uint8Array([0,0,0,0,0,0])),...parts];
+  const size=4+all.reduce((a,b)=>a+b.length,0),head=new Uint8Array(12);head.set([82,73,70,70,...u24(size),size>>>24&255,87,69,66,80]);
+  return new Blob([head,...all],{type:'image/webp'});
+}
+
+/* ---------- settings ladder ---------- */
+const COLORS=[256,192,128,96,64,32],QUAL=[.9,.8,.7,.6,.5,.4];
+const qLabel=i=>fmt==='gif'?COLORS[i]:Math.round(QUAL[i]*100)+'%';
+async function make(scale,step,qi,onp){
+  const v=prepare(SRC,scale,step);
+  return fmt==='gif'?encodeGIF(v,COLORS[qi],onp):encodeWebP(v,QUAL[qi],onp);
+}
+function candidates(){
+  const S=$('keepRes').checked?[1]:[1,.9,.8,.7,.6,.5,.4,.3],ST=$('keepFps').checked?[1]:[1,2,3],Q=[0,1,2,3,4];
+  const out=[];for(const s of S)for(const st of ST)for(const q of Q)out.push({s,st,q,pen:(1-s)*4+(st-1)*1.3+q*.35});
+  return out.sort((a,b)=>a.pen-b.pen);
+}
+const qFactor=fmt=>fmt==='gif'?[1,.9,.8,.72,.62,.45]:[1,.8,.66,.55,.47,.4];
+
+function showOut(blob,info){
+  OUT=blob;const url=URL.createObjectURL(blob);
+  $('pv').innerHTML='';const im=new Image();im.src=url;im.alt='Result preview';$('pv').append(im);
+  const tgt=+$('target').value*1048576,ok=blob.size<=tgt;
+  $('outStats').innerHTML=`<div><span>Size</span><b style="color:${ok?'var(--acc)':'var(--warn)'}">${fmtMB(blob.size)}</b></div><div><span>Dimensions</span><b>${info.W}×${info.H}</b></div><div><span>Frames</span><b>${info.n}</b></div><div><span>${fmt==='gif'?'Colours':'Quality'}</span><b>${info.q}</b></div>`;
+  const a=$('dl');a.href=url;a.download=(SRC.name||'animation').replace(/\.[^.]+$/,'')+'-small.'+fmt;a.classList.remove('hide');
+  $('dlNote').textContent=ok?'Fits the target.':'Still over the target.';
+}
+function setProg(v){$('prog').style.width=Math.round(v*100)+'%'}
+function say(t,warn){$('msg').textContent=t;$('msg').classList.toggle('warn',!!warn)}
+
+async function auto(){
+  if(!SRC||busy)return;busy=true;$('auto').disabled=$('manGo').disabled=true;
+  const tgt=+$('target').value*1048576;
+  try{
+    if(fmt==='webp'&&!(await canWebP()))throw new Error('This browser cannot make WebP. Choose GIF.');
+    say('Measuring the original…');setProg(0);
+    const base=await make(1,1,0,p=>setProg(p*.3));
+    if(base.size<=tgt){showOut(base,{W:SRC.W,H:SRC.H,n:SRC.frames.length,q:qLabel(0)});say(`Fits at full quality: ${fmtMB(base.size)}.`+(SRC.size<=tgt?' Your original file already fits too, so you can also upload it as it is.':''));return}
+    const qf=qFactor(fmt);let best=base,bestInfo={W:SRC.W,H:SRC.H,n:SRC.frames.length,q:qLabel(0)},tries=0,corr=1;
+    for(const c of candidates()){
+      if(c.s===1&&c.st===1&&c.q===0)continue;
+      const raw=base.size*c.s*c.s/c.st*qf[c.q],est=raw*corr;
+      if(est>tgt*1.08)continue;
+      tries++;say(`Trying ${Math.round(c.s*100)}% size, ${c.st>1?'1 of '+c.st+' frames':'all frames'}, ${fmt==='gif'?COLORS[c.q]+' colours':'quality '+qLabel(c.q)}…`);
+      const b=await make(c.s,c.st,c.q,p=>setProg(.3+p*.7));
+      const info={W:Math.round(SRC.W*c.s),H:Math.round(SRC.H*c.s),n:Math.ceil(SRC.frames.length/c.st),q:qLabel(c.q)};
+      if(b.size<best.size){best=b;bestInfo=info}
+      corr=Math.min(3,Math.max(.4,b.size/raw));
+      if(b.size<=tgt){showOut(b,info);say(`Done after ${tries} tr${tries>1?'ies':'y'}: ${fmtMB(b.size)}, under ${fmtMB(tgt)}.`);syncManual(c);return}
+      if(tries>=24)break;
+    }
+    showOut(best,bestInfo);say('Could not reach the target with these limits. Untick the "Keep" options or raise the target.',true);
+  }catch(e){say(e.message||String(e),true)}
+  finally{busy=false;$('auto').disabled=$('manGo').disabled=false;setProg(1)}
+}
+function syncManual(c){$('scale').value=Math.round(c.s*100);$('step').value=c.st;$('qual').value=c.q;manLabels()}
+function manLabels(){$('scaleV').textContent=$('scale').value;$('stepV').textContent=$('step').value;$('qualL').textContent=fmt==='gif'?'Colours':'Quality';$('qualV').textContent=qLabel(+$('qual').value)}
+['scale','step','qual'].forEach(id=>$(id).addEventListener('input',manLabels));
+$('manGo').addEventListener('click',async()=>{
+  if(!SRC||busy)return;busy=true;$('auto').disabled=$('manGo').disabled=true;
+  try{if(fmt==='webp'&&!(await canWebP()))throw new Error('This browser cannot make WebP. Choose GIF.');
+    const s=+$('scale').value/100,st=+$('step').value,q=+$('qual').value;say('Making…');
+    const b=await make(s,st,q,setProg);showOut(b,{W:Math.round(SRC.W*s),H:Math.round(SRC.H*s),n:Math.ceil(SRC.frames.length/st),q:qLabel(q)});say('Made with your settings: '+fmtMB(b.size)+'.')}
+  catch(e){say(e.message||String(e),true)}finally{busy=false;$('auto').disabled=$('manGo').disabled=false;setProg(1)}
+});
+
+async function load(f){
+  if(!f)return;say('Reading '+f.name+'…');setProg(0);$('auto').disabled=$('manGo').disabled=true;
+  try{
+    const buf=await f.arrayBuffer(),isGif=new Uint8Array(buf,0,3).every((v,i)=>v==='GIF'.charCodeAt(i));
+    const d=isGif?decodeGIF(buf):await decodeOther(f);d.name=f.name;d.size=f.size;SRC=d;
+    const dur=d.frames.reduce((a,x)=>a+x.delay,0)/100;
+    $('inStats').innerHTML=`<div><span>Original</span><b>${fmtMB(f.size)}</b></div><div><span>Dimensions</span><b>${d.W}×${d.H}</b></div><div><span>Frames</span><b>${d.frames.length}</b></div><div><span>Length</span><b>${dur.toFixed(1)} s</b></div>`;
+    $('inStats').classList.remove('hide');$('auto').disabled=$('manGo').disabled=false;
+    say(f.size<=+$('target').value*1048576?'This file already fits the target. You can still shrink it further.':'Ready. Press "Shrink to fit".');
+  }catch(e){SRC=null;say(e.message||'This file could not be read.',true)}
+}
+$('file').addEventListener('change',e=>load(e.target.files[0]));
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');load(e.dataTransfer.files[0])});
+$('auto').addEventListener('click',auto);
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(b)$('target').value=b.dataset.mb});
+$('fmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;fmt=b.dataset.f;for(const x of $('fmt').children)x.setAttribute('aria-pressed',x===b);manLabels()});
+canWebP().then(ok=>{$('webpNote').textContent=ok?'WebP is usually much smaller than GIF at the same quality. VGen accepts both.':'This browser cannot make WebP (Safari on iPad). GIF works everywhere.';if(!ok)$('fmt').children[1].disabled=true});
+manLabels();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Smoother</title>
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:light-dark(#fbf7ff,#16142a); --bg2:light-dark(#efe6ff,#231d45); --bg3:light-dark(#e2f8ef,#142c2a);
+    --card:light-dark(#ffffff,#211e3a); --ink:light-dark(#3d3550,#ecebff); --muted:light-dark(#8a82a0,#a29fc8); --line:light-dark(#ece6f6,#332e57);
+    --soft:light-dark(#faf7ff,#2a2650); --soft2:light-dark(#f3effb,#2f2a58); --selbg:light-dark(#efe8ff,#3a3270); --track:light-dark(#ddd6ea,#4a4478);
+    --lav:#b9a7f2; --lav-d:light-dark(#8f78e6,#b3a2ff); --mint:#a8e6cf; --mint-d:#4fbf93; --lemon:light-dark(#fff3b0,#5a4f1d); --lemon-ink:light-dark(#8a7420,#f3e08a);
+    --okbg:light-dark(#e2f8ef,#173d33); --okink:light-dark(#2e8f69,#8fe3c0); --warnbg:light-dark(#fff0e6,#4a2d1c); --warnink:light-dark(#c26a2c,#ffb98a);
+    --shadow:light-dark(#8f78e60f,#0000004d); --err:light-dark(#c0392b,#ff8a80);
+    --r:18px;
+  }
+  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,var(--bg2) 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,var(--bg3) 0,transparent 55%),var(--bg);
+       color:var(--ink);font:15px/1.5 ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;min-height:100vh}
+  header{padding:28px 20px 8px;max-width:1180px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+  .logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--lav),var(--mint));display:grid;place-items:center;box-shadow:0 6px 18px #b9a7f255;flex:none}
+  .logo svg{width:28px;height:28px}
+  h1{font-size:24px;margin:0;letter-spacing:.2px}
+  header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .hbtns{margin-left:auto;display:flex;gap:8px}
+  main{max-width:1180px;margin:0 auto;padding:12px 20px 60px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 4px 20px var(--shadow)}
+  .card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.08em;color:var(--lav-d)}
+  .stack>*+*{margin-top:14px}
+  #drop{border:2px dashed var(--lav);border-radius:var(--r);padding:26px 16px;text-align:center;cursor:pointer;background:var(--soft);transition:.15s}
+  #drop.over{background:var(--selbg);border-color:var(--lav-d)}
+  #drop b{display:block;font-size:16px;margin-bottom:4px}
+  #drop small{color:var(--muted)}
+  .fileinfo{font-size:13px;color:var(--muted);margin-top:8px;word-break:break-all}
+  label.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;margin:10px 0 2px}
+  label.row span.v{font-variant-numeric:tabular-nums;color:var(--lav-d);font-weight:600;min-width:38px;text-align:right}
+  .hint{font-size:12px;color:var(--muted);margin:0 0 4px}
+  input[type=range]{width:100%;accent-color:var(--lav-d)}
+  .switch{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:12px;cursor:pointer}
+  .switch input{appearance:none;width:38px;height:22px;border-radius:20px;background:var(--track);position:relative;flex:none;cursor:pointer;transition:.15s}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0002}
+  .switch input:checked{background:var(--mint-d)}
+  .switch input:checked::after{left:19px}
+  .sub{padding-left:12px;border-left:3px solid var(--line);margin-left:6px}
+  .sub.off{opacity:.45;pointer-events:none}
+  button{font:inherit;border:0;border-radius:14px;padding:11px 16px;cursor:pointer;font-weight:600;transition:.15s;color:var(--ink)}
+  .btn-main{background:linear-gradient(135deg,#8f78e6,#a48cf0);color:#fff;width:100%;box-shadow:0 6px 16px #8f78e640}
+  .btn-main:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .btn-dl{background:linear-gradient(135deg,var(--mint-d),#6fd3ac);color:#fff;width:100%;box-shadow:0 6px 16px #4fbf9340}
+  .btn-ghost{background:var(--soft2);color:var(--ink)}
+  .btn-ghost.sm{padding:8px 12px;font-size:13px}
+  .progress{height:10px;border-radius:10px;background:var(--soft2);overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--lav));transition:width .2s}
+  #status{font-size:13px;color:var(--muted);margin-top:6px;min-height:20px}
+  .layers{max-height:430px;overflow:auto;margin:0 -6px;padding:0 6px}
+  .lh{display:grid;grid-template-columns:40px 40px 1fr;gap:4px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:0 8px 6px}
+  .ly{display:grid;grid-template-columns:40px 40px 1fr auto;gap:4px;align-items:center;padding:7px 8px;border-radius:12px;cursor:pointer;font-size:14px}
+  .ly:hover{background:var(--soft)}
+  .ly.sel{background:var(--selbg);outline:2px solid var(--lav)}
+  .ly input{width:18px;height:18px;accent-color:var(--mint-d);cursor:pointer}
+  .ly .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ly .path{color:var(--muted);font-size:12px}
+  .badge{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--soft2);color:var(--muted);white-space:nowrap}
+  .badge.ok{background:var(--okbg);color:var(--okink)}
+  .badge.warn{background:var(--warnbg);color:var(--warnink)}
+  .badge.old{background:var(--lemon);color:var(--lemon-ink)}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .seg{display:inline-flex;background:var(--soft2);border-radius:14px;padding:3px}
+  .seg button{padding:7px 12px;border-radius:11px;background:transparent;color:var(--muted)}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px #0002}
+  .zoomwrap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-left:auto}
+  .zoomwrap input{width:130px}
+  #view{position:relative;border-radius:14px;overflow:auto;height:min(68vh,640px);border:1px solid var(--line);touch-action:pan-x pan-y}
+  #view.checker{background:repeating-conic-gradient(light-dark(#eee,#2c2944) 0 25%,light-dark(#fff,#221f3a) 0 50%) 0 0/20px 20px}
+  #view.white{background:#fff} #view.dark{background:#1b1828} #view.gray{background:#8a8a8a}
+  #view canvas{display:block;image-rendering:pixelated;transform-origin:0 0}
+  .empty{display:grid;place-items:center;height:100%;color:var(--muted);text-align:center;padding:20px}
+  .note{font-size:12.5px;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+  .err{color:var(--err)}
+  kbd{background:var(--soft2);border-radius:6px;padding:1px 6px;font-size:12px}
+  /* tutorial */
+  dialog#tut{border:0;padding:0;border-radius:22px;background:var(--card);color:var(--ink);width:min(860px,94vw);max-height:90vh;box-shadow:0 20px 60px #0006}
+  dialog#tut::backdrop{background:#120f2299;backdrop-filter:blur(3px)}
+  .tut-head{position:sticky;top:0;background:var(--card);padding:16px 20px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;z-index:1}
+  .tut-head h3{margin:0;font-size:19px}
+  .tut-head .x{margin-left:auto;padding:6px 12px}
+  .tut-tabs{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+  .tut-tabs button{padding:8px 14px;background:var(--soft2);color:var(--muted)}
+  .tut-tabs button.on{background:var(--lav-d);color:#fff}
+  .tut-body{padding:14px 20px 22px;overflow:auto}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:10px 12px 10px 48px;background:var(--soft);border-radius:14px;margin-bottom:8px}
+  .steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--lav),var(--mint));color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+  .fix{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:12px}
+  @media (max-width:640px){.fix{grid-template-columns:1fr}}
+  .pair{display:flex;gap:8px}
+  .pair figure{margin:0;text-align:center}
+  .pair img{width:128px;height:128px;border-radius:12px;display:block;image-rendering:pixelated;border:1px solid var(--line)}
+  .pair figcaption{font-size:11.5px;margin-top:4px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .pair figure.bad figcaption{color:var(--warnink)} .pair figure.good figcaption{color:var(--okink)}
+  .fix h4{margin:0 0 4px;font-size:15.5px}
+  .fix p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+  .fix .do{font-size:13.5px;margin:0;padding-left:18px}
+  .fix .do li{margin:2px 0}
+  .tut-foot{display:flex;align-items:center;gap:10px;padding:0 20px 18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 16c3-1 4-8 8-8s5 7 8 8"/><path d="M4 20h16" opacity=".7"/></svg></div>
+  <div><h1>Edge Smoother</h1><p>Softens rough cut edges on every layer of a PSD. Runs fully offline in your browser.</p></div>
+  <div class="hbtns"><button class="btn-ghost sm" id="howBtn">? How to use</button><button class="btn-ghost sm" id="themeBtn" title="Theme">🌙 Dark</button></div>
+</header>
+
+<main>
+  <section class="stack">
+    <div class="card">
+      <h2>1 · Open PSD</h2>
+      <div id="drop"><b>Drop a PSD here</b><small>or tap to choose a file · 8-bit RGB · PSD or PSB</small></div>
+      <input type="file" id="file" accept=".psd,.psb" hidden>
+      <div class="fileinfo" id="fileinfo"></div>
+    </div>
+
+    <div class="card">
+      <h2>2 · Settings</h2>
+      <label class="row">Smoothness <span class="v" id="v-sigma"></span></label>
+      <p class="hint">How much jagged steps get rounded. Higher = smoother, softer corners.</p>
+      <input type="range" id="sigma" min="0.6" max="3" step="0.1" value="1.6">
+      <label class="row">Edge crispness <span class="v" id="v-gain"></span></label>
+      <p class="hint">Lower = wider soft edge. Higher = crisper edge.</p>
+      <input type="range" id="gain" min="0.8" max="2.2" step="0.05" value="1.35">
+
+      <label class="switch"><input type="checkbox" id="crumbs" checked> Remove loose crumbs along edges</label>
+      <label class="switch"><input type="checkbox" id="trim" checked> Clean leftovers outside the lineart</label>
+      <div class="sub" id="trimopts">
+        <label class="row">Lineart darkness <span class="v" id="v-dark"></span></label>
+        <p class="hint">Pixels darker than this count as lineart. Raise it for lighter / coloured lineart.</p>
+        <input type="range" id="dark" min="15" max="160" step="1" value="55">
+        <label class="row">Max cleanup width <span class="v" id="v-band"></span></label>
+        <p class="hint">Only leftovers this close to the edge can be removed.</p>
+        <input type="range" id="band" min="2" max="10" step="1" value="5">
+      </div>
+      <div class="note">Result looks off? <a href="#" id="tutFix" style="color:var(--lav-d)">See which setting to change</a>.<br>Face details (eyes, brows, nose, mouth…) start with lineart cleanup <b>off</b>, guessed from the layer name. You can change that per layer in the list.</div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Process</h2>
+      <button class="btn-main" id="run" disabled>Smooth checked layers</button>
+      <div class="progress"><i id="bar"></i></div>
+      <div id="status"></div>
+      <div style="margin-top:10px"><button class="btn-dl" id="dl" hidden>Download smoothed PSD</button></div>
+      <div class="note">Layer names, order, folders, clipping and <b>each layer's size and position stay exactly the same</b>, so you can swap these images into an existing PNGTuber rig without things shifting.</div>
+    </div>
+  </section>
+
+  <section class="stack">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="toolbar">
+        <div class="seg" id="ba"><button data-v="before">Before</button><button data-v="after" class="on">After</button></div>
+        <div class="seg" id="bgsel"><button data-v="checker" class="on">▦</button><button data-v="white">White</button><button data-v="gray">Gray</button><button data-v="dark">Dark</button></div>
+        <label class="switch" style="margin:0"><input type="checkbox" id="below" checked> With layers below</label>
+        <div class="zoomwrap">Zoom <input type="range" id="zoom" min="0.1" max="6" step="0.05" value="1"><span id="v-zoom">100%</span></div>
+      </div>
+      <div id="view" class="checker"><div class="empty" id="empty"><div>Open a PSD, then tap a layer to preview it.<br>Hold <kbd>Space</kbd> (or press and hold the picture) to peek at the original.</div></div><canvas id="cv" hidden></canvas></div>
+    </div>
+    <div class="card">
+      <h2>Layers</h2>
+      <div class="lh"><span title="Smooth this layer">Smth</span><span title="Clean leftovers outside lineart">Line</span><span>Name</span></div>
+      <div class="layers" id="list"><div class="empty" style="height:80px">No file yet.</div></div>
+      <div class="toolbar" style="margin:10px 0 0">
+        <button class="btn-ghost" id="allOn">Check all</button><button class="btn-ghost" id="allOff">Uncheck all</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+<dialog id="tut">
+  <div class="tut-head"><h3>How to use Edge Smoother</h3><button class="btn-ghost x" id="tutX">Close</button></div>
+  <div class="tut-tabs"><button data-t="steps" class="on">Steps</button><button data-t="fixes">Reading the result</button><button data-t="faq">Good to know</button></div>
+  <div class="tut-body">
+    <div data-p="steps">
+      <ol class="steps">
+        <li><b>Open your PSD.</b> Drop it on the box or tap to choose it. It must be 8-bit RGB (CSP and Photoshop default). Nothing is uploaded.</li>
+        <li><b>Check a few layers in the preview.</b> Tap a layer in the list, zoom in on its edge. Hold <kbd>Space</kbd> or press and hold the picture to compare with the original.</li>
+        <li><b>Adjust if needed.</b> The defaults fit most models. If something looks off, open <i>Reading the result</i> and find the picture that matches what you see.</li>
+        <li><b>Choose per layer.</b> <b>Smth</b> = smooth this layer. <b>Line</b> = also clean leftovers outside its lineart. Untick anything you want left alone.</li>
+        <li><b>Press "Smooth checked layers"</b>, wait for the bar, then <b>Download smoothed PSD</b>.</li>
+        <li><b>Use it.</b> Layer sizes and positions are unchanged, so you can swap the new images into a rigged model without anything moving.</li>
+      </ol>
+    </div>
+    <div data-p="fixes" hidden><div class="fix"><div class="pair"><figure class="bad"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAGH0lEQVR42u3dS29UZRzA4TPT6dAWeqGWSy+WS9qCESQUW1lgSYzWRki4RRcajG6IaGPUCCZ4CTGkauJS/BS6YGF07Qcw0ZWmEJVoYggxBluovY2797xNpumFlulMn2f1tykgZ+bHe96TM6eZVz//PSkmkyS+7usV//VsAuuYABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEAAIAAYAAQAAgABAACAAEgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAD07OIWC1zU7/l/5HoVD0ezLz/NrV/roVAKdAIACwB4CV8ct3I2G+8+dPYZ66+3e0HShYAUAAIACwByCpjOv9t0e/D/PM5LgVAAQAAgB7ACpQYXY6usY/YwUAAYAAwB6ApBTX5ieik/SFv3/J99lH5/r/3Pwh/XOnJlb179Xevi3MPT27w7x9W0uYa+tqwrwhvyHMrW1brAAgAATgEGAPQNmbHLsd5hvfXgnz2F8/F702n1mhPzfeVsx33t/YUB/mmtr0vLyhYWOYD/XuD/OBA4+Eua0tPdffvLkxzPl8LprzVgAQAAgA7AHWnevfXA7znT9+LMn/w5YtzWEeGjoa5sOHD4b54Y62MG/aVGcFAAGAAMAegCWIP2s7fmt0xX//qqqqMHd37wzz4OCTYe57/ECYW1uje2yyWSsACAAEAPYALNOce2yi+3nuRPffz0zeXfbv39zcFOajA/1hPnbsqTB3dqbX73O5nBUABAACAHsAVtjotUtFz/Xje/qX+rnbmpr0c7EnTgyG+YXnn0uK3XNvBQABgADAHoDkgV3vn3uNf/nP1x8efjnMQ8+m9+jX1dU64FYABAACAHsASiy+xr/U5+sfOpQ+V+eD998Ic2NjgwNrBQABgADAHiB5QPfuJws/Xz++v//fRTxfv/fgvjBfvHguzFu3tjj4VgAQAAgA7AFWUWF6MsyjX78T5nu3ri/7Wn583p/Lpc/kOf/a2TCfOjXo4FsBQAAgALAHKIH4vH9shZ7Hv+/RnjBfvvxWUuy5PVgBQAAgALAHSEryPP579/E8/vjZmidPPhPm18+fdZCtACAAEADYA6yh8/6x+3gef3V1eqj7+9Ofq3Xm9JCDbAUAAYAAwB6gBAozU2G+8dXbYb4bXe+fXeJ5fzabfhL46hcfh7mra6cDbgUAAYAAwB6gxOLz/vu5v7+qKv0s75dXr0Tn/TscZCsACAAEAPYAJTY7nT6HZ+L2r8v/VySb/jvy0osnw9zevtU7zAoAAgABgD3AWlKI9gMzk0v6pZlMJrren97n09Oz27vKCgACAAGAPUAF+uzT95z3WwFAACAAsAeocIefOBjm3t59DogVAAQAAgB7gDKzmJ/ju2dPeo1/ZOSCd4wVAAQAAgB7gDIwOzURPwQ0jOPR8/7j76mrqw3zJyPvepdYAUAAIACwBygDv127VPRcP772H5/3V1dXh/nIkb4wNzU1eZdYAUAAIACwB0jW/vX+8Tk/03d8wV+7N7rn5+KFc94ZVgAQAAgA7AGSyrvXP59Pr/0PD79S9Hn/WAFAACAAsAeoHDt2dIS5u9vP8bUCgABAAGAPUInq6zeG+aMP3/QOsAKAAEAAYA9Q4QYG+sPc3r7NO8AKAAIAAYA9QDlbxGcAzpwe8qpjBQABIACHAHuApHyf/5OJzvvH5nne//79e8Pc0dHqVccKAAJAAA4B9gBl4Gb0vP/4XD+Z53n/saFnB9K/cC7nVccKAAJAAA4B9gDJ2r/eP+ca/yKe95/P58Pc1/eYVxorAAgABADldi/QIu71j3V2bg9zS0uzVxorAAgABAAV/lyg48ef9upiBQABgACgwvcA1dXpz/3d07PLq4sVAAQAAoAK3wNUVWWj+38e8upiBQABgACgwvcAXV3ptf/Gxk1eXawAIAAQAFT4HmDXznbPAMUKAAIAAcC6+jyA836sACAAEACspz1AfYP7f7ACgABAALCA/wFCPijxFQmBXgAAAABJRU5ErkJggg==" alt=""><figcaption>You see this</figcaption></figure><figure class="good"><img src="data:image/png;base64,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" alt=""><figcaption>After the fix</figcaption></figure></div>
+      <div><h4>Edge is still jagged (stair steps)</h4><p>The cut was very rough, so small rounding is not enough.</p><ul class="do"><li>Raise <b>Smoothness</b> (try 2.2 to 2.8).</li><li>If corners get too round, lower it again a little.</li></ul></div></div><div class="fix"><div class="pair"><figure class="bad"><img src="data:image/png;base64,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" alt=""><figcaption>You see this</figcaption></figure><figure class="good"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAH70lEQVR42u3d3Y9UdxkH8LPLzALrll2QF2ERC90uWEECSCWxYjQNXW1NhaZeaGr0prFKjBeWmPiSJkaMxtu2f1hjTKqkRZOFdlnINjsvOy9n6tXvPJuck901UGbg8+nNk5PZDZ2Z7/5+z5nnnBn72d9vZmXGssxxxx/54+MZPMYEAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAEAAQABAAODhqnkKGDb9bjvVY4M81YP//ZeOV/zsVo9bAbAFAgEAPQA8WIO8l+r2yq1UdxrLqe6trRY/kPfDDw/ib9rSXt8KAAIAAgB6AD47eb+T6tbyzVSvfvyv4vjd4ninea/42V4nNhD/97/B5wAgACAAoAdgY4Ow567ai4+F8/GDPD6+mOfprN5JdXPpRqpXbv0j1Y1wPD6+H35PlueZFQAEAAQA9ABk9+E8fbfYf39yu3Q+Jw/zOXmYz1k3rx/r0DPE8/rxfH/8HKAZjq/rN6wAIAAgAKAH4P7s+8M+O+7LmxX78l7Yx/er5nNiDxD6hDjfH/uKtdBvxD5kM2ZnD6R6fv5Yqr9wYG+qd07uSPX2ie2pPnhonxUABAAB8BSgByB7VK+7zXtrxd6900p1d3UpK5vDWd3EfE6c8xmsm88ZlPYDT3yu2Ivv2l4v6mOzqT539lSqT5/+cqoPHSr2+rt3T6d6YqIW6gkrAAgACADoAR6PvX44dx7Pqa+bpw/n4PudRtEDNO5mZZ8DNCqu093MfM6+fXtSvbDwrVRfuHAm1V88fCjVU1OTVgAQABAA0AOQbX6Gp10xwxP37nGvH3uA2BvEniH2EmNZcS7/xImnUn3p0jdTff5rp1N98GCYsRkftwKAAIAAgB6AbAv34em2Smd4emGGp1kxw9NcN8OzVPp74ozQ7pmpVC98/9upfvHF76T6yJHi/H2tVrMCgACAAIAegC3N6xfXy66tLGbFjP7GMzy9ihme5iZmeHbsKK6LffnV76b6h69+r3Tm3goAAgACAHoA7s85/tbyB0X90ftZ2WzPVmd4OhX32Ll69SepXnihmNGfnNzpRbECIAAgAKAH4EGe77/3n6zsnH1j8b3SGZ7uJmZ44v1/zp0r7qvz+9/9MtXT07u8EFYAEAAQANADZA/ymt21cF6/2Pe34r7/9j/DfXjC5wDLH254H56zZ06m+tq111O9f/9eT74VAAQABAD0ANlnfz/+uO9vxOt0w74/fg4QHx/3/bXatlS/8fPXUn358iVPuBUABAAEAPQAD3nfv3bvv9lG5/ubt4q6HR4ff8/Jr8yn+q23fp3qPXtmPOFWABAAEADQA2QPd85nrWLOJ57vj8fjvn9b+LPzgyvF/Xl+8cZrnmQrAAgACADoAbIhOt8f9v3NMOfTqNr3h8eH0Z7s2WeL79V65cqCJ9kKAAIAAgB6gCHa93fC+ftm1XW9Yc4nzgWNZcV9gd5+98+pnpt70pNsBQABAAEAPUA2unM+cd8/PjZI9TtvXw/7/i95kq0AIAAgAKAHyIbo/v0V9/NpVdzPJz5+LCu+/+vHP7qc6tnZ/d5hVgAQABAA0AMM0ff1xu/tqjrf36yY88kGRf/w7jt/SvX8/DHvKisACAAIAOgBhul8//IHpfv+1ibmfOJ1An/762/t+60AIAAgAKAHGFKdlcVif/9R8b28jcX3wr7//dI5n7jvv/D1M6k+e/akd48VAAQABAD0ANkwzfwU5/67q3fC/v5mqttLN8LnAx9mZd/Xe/x4cY7/+vU3vWOsACAAIACgBxhSebdd1GurRT/QuBt6g6XSff/k5M5U/+X6b7xLrAAgACAAoAcYhR6g00p1v9MIxxulj6nX66l+7rnzqZ6ZmfEusQKAAIAAgB5gSA3Cufxe406oi3P//fCZQPxOgGeeeSrV19583TvDCgACAAIAeoBh3ff3u1nZrH/r43+nuh2Ox2sD6rWxVF+9+tPir8K4vwtWABAAEADQAwyrzie3y+/xH77nqx2Ox8fPHTuc6qef9j2+VgAQABAA0ANkI3C//17FPX+qPgeYmpxI9R//8CvvACsACAAIAOgBRmLuv1063x/n/uP1APE6gYsXv5Hq2dkD3gFWABAAEADQA2Sje8+ffsU9f6JXrix41bECgAAgAJ4C9ADZKFz72wn3+N/aPX9OnTqR6sOHD3rVsQKAACAAngL0ACMw999ZDt/vG2b94zUA8dqAQd5L9cILF4v/4VrNq44VAAQAAfAUoAcYUt2VxWyje/60Ku75MzFRXPt7/vxXvdJYAUAAQABgFHqAxnJWdr6/vXSj9Hj8roAjR4+keu/ePV5prAAgACAAMKQ9QN4t7vmTh/n+fvNeVjrzE+75E7300vNeXawAIAAgADAKnwMM8qzseoA87PXzcG/QqF6vp/r4/FGvLlYAEAAQABiJWaBBKAcVvUFe+pPbto2H+Z/Pe3WxAoAAgADAyN0bdLClR8/NFef+p6envLpYAUAAQADgEfmOsCpHn5x1D1CsACAAIADwGPUA9bp9P1YAEAAQAHiceoAndpn/wQoAAgACABv4FELjOpSN3gVXAAAAAElFTkSuQmCC" alt=""><figcaption>After the fix</figcaption></figure></div>
+      <div><h4>Edge looks blurry or glowing</h4><p>The soft edge is too wide, the part looks out of focus.</p><ul class="do"><li>Raise <b>Edge crispness</b> (1.4 to 1.8).</li><li>Or lower <b>Smoothness</b>.</li></ul></div></div><div class="fix"><div class="pair"><figure class="bad"><img src="data:image/png;base64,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" alt=""><figcaption>You see this</figcaption></figure><figure class="good"><img src="data:image/png;base64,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" alt=""><figcaption>After the fix</figcaption></figure></div>
+      <div><h4>Coloured strip or dark crumbs outside the line</h4><p>The cut went past the lineart, and the lineart is lighter than the tool expects, so it was not recognised.</p><ul class="do"><li>Raise <b>Lineart darkness</b> until the strip is gone (watch the preview).</li><li>If the strip is wider than 5px, raise <b>Max cleanup width</b>.</li><li>Check that <b>Line</b> is ticked for that layer.</li></ul></div></div><div class="fix"><div class="pair"><figure class="bad"><img src="data:image/png;base64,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" alt=""><figcaption>You see this</figcaption></figure><figure class="good"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAALk0lEQVR42u3dW4yUdxnH8Xd2Z2fPy7LssmfY0uWwHKQUWg6yoVYhCiKWUAsqRhPjjTFNNGna9KLaSE20jWkajdV401ibNHrjIa0niFQLWFagWKBYjtJd9swuM7Mz75z0wjzPs8l/MjvbocDy/XDzZDI7vDvMj///eef//t/AV5695LkEPI/HeXzGP17kAXcwAgACABAAgAAABAAgAAABAAgAQAAAAgAQAIAAAAQAIAAAAQAIAEAAAAIAEACAAAAEACAAAAEACABAAAACABAAgAAABAAgAAABAAgAQAAAAgAQAIAAAAQAIAAAAQAIAEAAAAIAEACAAAAEACAAAAEACABAAAACABAAgACAAAAEACAAAAEACABAAAACABAAgAAABAAgAAABAAgAQAAAAgAQAIAAAAQAIAAAAQAIAEAAAAIAEACAAAAEALi5grwFuNWkEjGpA5m01Jn//ZHHs/xsvo8zAoApEEAAAHoA4MbKpJNSx8b6pPYjw1In42H9gXTK/HDGvlJec31GAIAAAAQAoAfAhyed8qWeGL4kdXjg3/r4iD7uR0f1Z5O+bSCmfQx8DwAQAIAAAPQAyC1j5tzZ5uIBcz4+k7bP1/U8fnhI6ujgOanH+t6ROmIet89Pmdfx0mmPEQAgAAABAOgB4BXgPH1C59/jV53rc9JmfU7arM+ZtF7f1qZnsOf17fl++z1A1Dw+qd9gBAAIAEAAAHoAFGbeb+bZdl4ezTIvT5p5fCrb+hzbA5g+wa7vt31F3PQbtg+ZirZ57VIvXr5U6qaWZqkrqyqlDpWWSt3S1soIABAAEADeAtADwJup192mk3Gdu/sTUifCg55rHU54Cutz7DqfzKT1ORlnP1Bdo3PxWRU6F69pXiD1mg3rpF5132qpW+e1ST27fo7O6UMhZ80IABAAgAAA9AAzeq5vzp3bc+qT1tObc/ApP6I9QGTEc30PEMlyne5U1ufMbZor9ad27pB6w6aNUs/r6JC6qqZq2r97+Nq41FfOmB5mRB+PXA87ryUYGxphBAAIAAgAbwHoAeDdjmt4YlnW8Ni5u53r2x7A9ga2Z7C9RCCg5/W7PrJc6k/u2Cb12u71Ujc2N5v+JG3WDun3Eklf+5b+i1d0vj52XeqzPSelvnZVjz8S1uckE/o+pP00IwBAAAACANADeLf9PjyJCecanqRZwxPNsoYnOmkNz6Dzdewaodl1s6Teunun1Nt3aT3/7g790JToxyYe1XVB4UG9ZmDcnKd/+8BhqYfev+r82fQN2POHEQAgAAABAOgBbp31+nq9bHys19M1+rnX8CSzrOGJTmENT1l5mdQ79+6R+pEv75W6zqy5t/yY9gzHD/5D6veOnZJ6tH/QnO9PMgIABAAgAAA9AOf45T5ZF7TuP+u51vbku4bHz7LHzqNPPib11oe2S11eUa5/V1z7hMun9TuEE+b8/cClXtMPxG6p97a+abbUTW0NUldUac+TSmlPUj2rihEAIAAgALwFoAfAjT/fP3rZc52zj/SedK7hSUxhDY/d/2fNhrVSP/XcM1LX1tbq3N3Xuf5I34DUb732V6kvvP3uDX1PSst0D5/KmgozL68w+//o2qT5C3VfoMpq7VuCoaDZFyjICAAQAIAAAPQA3s27ZjduzuvrvH/Czvuvnjb78JjvAYYv5tyHZ/W6+6V+Yt9TUje2NHl6vWzCOac/8rsDnmvdzgdRHCw2e/CX6Jx+tp5rr2+sk7pzmc7p6+bUOuf0jAAAAQAIAEAP4N1G+/HbeX/EXqdr5v32ewD7fDvvDwb1n+brj39T6l1feMR5DEPv90t90cz7e/78hnn96V93a4+nvEr3+G+7S3uPleu6PN33s4IRACAAAAEA6AFm7Lw/PvofL9f5/mif1jHzfPs6K1atlPq7Lzzr6fnyOucxvPHr16U+9WZPQeb6RUX6f2LbAp3f37O+y7n+3j6fEQAgAAABAOgBvBm8zieeZZ2PPd9vH7fz/mBxQOqH9n5e6m88/i0v1/2wTuw/JPW/Dr5VkN+rc+l8qe/tXiZ1TW2VxwgAEACAAAD0AN6dfL7fzPujZp1PJNu83zzfzvvXb/qo1A9/cbf5u/SeXMf2/13qI789UJDfxV6D++BnzL29WucwAgAEACAAAD0A8/7/8835+2i263rNOh+7Lijg6ZqcF3/1stQLuxZ5rntjHf3DQa1fP1iQ3+XTez4mddO8Bv5xGQEAAgAQAIAeoADrfOy8v6hIz+X/7NVfOOf9dt+eV575sdThkfFpH39dg+6nuXmnfs9QfQes52EEAAgAQAAAegBvOvv3Z9nPZyLLfj72+fZ8/5e+9lWpW9vbnPfhevnpF/T1w9FpH/82c46/mXP8jAAAAQAIAEAPkPN+vfa+XdnO90ezrPPxMto//PTVl6Resnyp1Elfz/cf+c1f9O+K5jfvt/vub9nZ7enanno+wYwAAAEACABAD5DrfP/wBee8f2IK63zsdQLP/fxHznl/wtyL95dP63P8iZge0BS27uxY2Cr1J8zaHjACAAQAIAAAPUBu/livzu/79b68kd6TZt5/1rnOx87712/aKPW996/xXOf7X9mn8/7o9XBex9kyfy7zfkYAgAAABACgB/Cmu+ZHz/0nwkNmfn9J6tjgOfP9wEXPdb9ee47/+z95XupUSl///Mkz2ldcy2/e396p9+FavmYxn0hGAIAAAAQAoAeYpnRC196k4zovT0RGTG8w6Jz3V1ZWSv2DF593vn6P2bvz2P438zq2BV3tnmuffjACAAQAIAAAPcAH6AH8CalTfsQ8HnE+p6REr7vt3vyA1LV1dVIPXNY1RT1//Ftex1Nqrutl3s8IABAAgAAA9ACFkTHn8pORIVPruf+U+U7A3hNg2arlUj+x79ueXuOra/1PHzqR1/GUhPTt3b7343zaGAEAAgAQAIAeoBDz/lTCudZ/YuA9qWPmcXttQElJsdSPPvmYuc+X/r9w+LX9Up86fDTn8QQCAam37tb9+2vn1PBpYwQACABAAAB6gALwx6+69/g39/mKmcft8xct6dS6S6/HDY/q/XpPH+7x8tnTc26Lrh1qaJ7NJ4wRACAAAAEA6AG8wu73n8yy50+27wGqKsul/s4Pv+d8/fMndJ8fP+rnPJ7yyjKpN+/q5lPFCAAQAIAAAPQABV/3H3Ou77fr/u31APY6gQe2bJO6tV335xm6ot8PHPr9n/I6no1bVktdVhbiU8UIABAAgAAA9ADeh7PnTyrLnj/Ww3v3OB8/vv+Q+dnci37qGmZJ3dzRyCeJEQAgAAABAOgBvEJf++ubPf7z2/NnxaqVUrffNV/qWET7hAvvnMnreNY+eI/UoVCQTxIjAEAAAAIA0AMUeN2/P2zu72vW+ttrAOy1AZl0Uuptuz6rv3CJ/sr/PKB7/CdjyZzHU1ZeKnVj2xw+PYwAAAEACABAD1BgibHenHv+TGTZ8ydUqvP1td0bdK6f0Ln++aOn8jqeFffp3kHBIOf+GQEAAgAQAIAeoOA9QGTYc53vjw2ecz5u7xUwb9Eiqesb6rV/uK7rhSJj13MeQ8jc33fxyg4+MYwAAAEACABAD1Bg6YTu+ZM26/tT0VHPueYn6d67c8fndjkff/fQcan9WO59PyuqdS/RsooyPjGMAAABAAgAQA/gFfwiAM91PUDazPXTZm9QKxTSfTmXLF3ifM6VsxfyOpyuVZ18ShgBAAIAEACAHuDGNgGmzGTpDdx7dxYXF0td36L7daaSeg3ASP9A7jclqK/Txr6fjAAAAQAIAEAPcHP6gSno7NJrdmtn1Uo9Pjya131/A0UBqcuryvmUMAIABAAgAAA9wC1qwcK7nXuADlzqkzqZzL0HaGNbg8fe/4wAAAEACABAD3DrKzF7+Fh+PJ7X69TUVvLJYAQACABAAAB6gNtAdVW18/H0FM79T/pfoYRz/4wAAAEACAAwY/0XC9uFqPgwG6oAAAAASUVORK5CYII=" alt=""><figcaption>After the fix</figcaption></figure></div>
+      <div><h4>A light rim or thin line inside the edge disappeared</h4><p><b>Lineart darkness</b> is too high, so shading counts as lineart and the light part between them gets removed.</p><ul class="do"><li>Lower <b>Lineart darkness</b>.</li><li>Or untick <b>Line</b> for just that layer (face details start unticked).</li></ul></div></div><div class="fix"><div class="pair"><figure class="bad"><img src="data:image/png;base64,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" alt=""><figcaption>You see this</figcaption></figure><figure class="good"><img src="data:image/png;base64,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" alt=""><figcaption>After the fix</figcaption></figure></div>
+      <div><h4>Thin pale line or see-through dots around a part</h4><p>The part below has nothing painted under the edge (no patch). Softening lets you see through.</p><ul class="do"><li>Patch the layer below first (Magenta Patch), then smooth again.</li><li>Or untick <b>Smth</b> for the part on top.</li></ul></div></div></div>
+    <div data-p="faq" hidden>
+      <ol class="steps">
+        <li><b>Orange "kept original" badge:</b> that layer could not be processed, so it was left exactly as it was. Everything else still works. Tap the badge to see why.</li>
+        <li><b>"Outdated" badge:</b> you changed a setting after smoothing. Press Smooth again before downloading.</li>
+        <li><b>Paint inside the part is not changed.</b> Only the cut edge (the transparency) is softened. Lines that were drawn jagged stay jagged.</li>
+        <li><b>Soft painted edges are left alone</b> (blush, glow, airbrush). The tool only touches hard cut edges.</li>
+        <li><b>16-bit or CMYK files</b> will not open: save as 8-bit RGB first.</li>
+        <li><b>Big files:</b> on a phone or iPad, very large PSDs can run out of memory. A laptop is safer for those.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="tut-foot"><label class="switch" style="margin:0"><input type="checkbox" id="tutAgain"> Show this when the page opens</label></div>
+</dialog>
+<script>
+/* ===== Edge Smoother core: PSD/PSB read-write + edge smoothing. No dependencies. ===== */
+const ES = (() => {
+  'use strict';
+
+  // ---------- byte helpers ----------
+  class Reader {
+    constructor(u8) { this.u8 = u8; this.dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); this.p = 0; }
+    u8_() { return this.u8[this.p++]; }
+    u16() { const v = this.dv.getUint16(this.p); this.p += 2; return v; }
+    i16() { const v = this.dv.getInt16(this.p); this.p += 2; return v; }
+    u32() { const v = this.dv.getUint32(this.p); this.p += 4; return v; }
+    i32() { const v = this.dv.getInt32(this.p); this.p += 4; return v; }
+    u64() { const hi = this.u32(), lo = this.u32(); return hi * 4294967296 + lo; }
+    bytes(n) { const b = this.u8.subarray(this.p, this.p + n); this.p += n; return b; }
+    str(n) { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(this.u8[this.p + i]); this.p += n; return s; }
+  }
+  class Writer {
+    constructor() { this.chunks = []; this.len = 0; }
+    push(u8) { this.chunks.push(u8); this.len += u8.length; }
+    u16(v) { const b = new Uint8Array(2); new DataView(b.buffer).setUint16(0, v); this.push(b); }
+    i16(v) { const b = new Uint8Array(2); new DataView(b.buffer).setInt16(0, v); this.push(b); }
+    u32(v) { const b = new Uint8Array(4); new DataView(b.buffer).setUint32(0, v); this.push(b); }
+    i32(v) { const b = new Uint8Array(4); new DataView(b.buffer).setInt32(0, v); this.push(b); }
+    u64(v) { this.u32(Math.floor(v / 4294967296)); this.u32(v >>> 0); }
+    done() { const o = new Uint8Array(this.len); let p = 0; for (const c of this.chunks) { o.set(c, p); p += c.length; } return o; }
+  }
+
+  // tagged blocks that use 8-byte lengths inside PSB files
+  const LONG_KEYS = new Set(['LMsk', 'Lr16', 'Lr32', 'Layr', 'Mt16', 'Mt32', 'Mtrn', 'Alph', 'FMsk', 'lnk2', 'FEid', 'FXid', 'PxSD']);
+
+  // ---------- PSD parse ----------
+  function readPSD(buf) {
+    const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+    const r = new Reader(u8);
+    if (r.str(4) !== '8BPS') throw new Error('Not a PSD file.');
+    const version = r.u16(); if (version !== 1 && version !== 2) throw new Error('Unknown PSD version ' + version);
+    const big = version === 2;
+    r.p += 6;
+    const channels = r.u16(), H = r.u32(), W = r.u32(), depth = r.u16(), mode = r.u16();
+    if (depth !== 8) throw new Error('Only 8-bit PSDs are supported (this file is ' + depth + '-bit). In CSP/Photoshop, save as 8 bits per channel.');
+    if (mode !== 3) throw new Error('Only RGB colour PSDs are supported.');
+    const cm = r.u32(); r.p += cm;
+    const ir = r.u32(); r.p += ir;
+    const head = u8.subarray(0, r.p);
+    const lmiLen = big ? r.u64() : r.u32();
+    const lmiStart = r.p, lmiEnd = lmiStart + lmiLen;
+    const tail = u8.subarray(lmiEnd);
+    let layers = [], countRaw = 0, afterLI = u8.subarray(lmiEnd, lmiEnd);
+    if (lmiLen > 0) {
+      const liLen = big ? r.u64() : r.u32();
+      const liEnd = r.p + liLen;
+      if (liLen > 0) {
+        countRaw = r.i16();
+        const count = Math.abs(countRaw);
+        for (let i = 0; i < count; i++) {
+          const L = { index: i };
+          L.top = r.i32(); L.left = r.i32(); L.bottom = r.i32(); L.right = r.i32();
+          const nc = r.u16(); L.chans = [];
+          for (let c = 0; c < nc; c++) { const id = r.i16(); const len = big ? r.u64() : r.u32(); L.chans.push({ id, len }); }
+          L.blend = r.bytes(12);
+          L.opacity = L.blend[8]; L.clip = L.blend[9]; L.flags = L.blend[10];
+          const exLen = r.u32(); L.extra = r.bytes(exLen);
+          parseExtra(L, big);
+          layers.push(L);
+        }
+        for (const L of layers) for (const c of L.chans) { c.raw = r.bytes(c.len); }
+        r.p = liEnd;
+      }
+      afterLI = u8.subarray(liEnd, lmiEnd);
+    }
+    return { version, big, W, H, channels, head, tail, layers, countRaw, afterLI, lmiRaw: u8.subarray(lmiStart, lmiEnd) };
+  }
+
+  function parseExtra(L, big) {
+    const e = new Reader(L.extra);
+    L.name = ''; L.section = 0; L.maskRect = null;
+    try {
+      const mlen = e.u32();
+      if (mlen >= 16) { const s = e.p; L.maskRect = [e.i32(), e.i32(), e.i32(), e.i32()]; e.p = s; }
+      e.p += mlen;
+      const blen = e.u32(); e.p += blen;
+      const nl = e.u8_(); L.name = new TextDecoder('latin1').decode(e.bytes(nl));
+      e.p = 4 + mlen + 4 + blen + Math.ceil((1 + nl) / 4) * 4;
+      while (e.p + 12 <= L.extra.length) {
+        const sig = e.str(4); if (sig !== '8BIM' && sig !== '8B64') break;
+        const key = e.str(4);
+        const len = big && LONG_KEYS.has(key) ? e.u64() : e.u32();
+        const s = e.p;
+        if (key === 'luni') {
+          const n = e.u32(); let name = '';
+          for (let i = 0; i < n; i++) name += String.fromCharCode(e.u16());
+          L.name = name.replace(/\0+$/, '');
+        } else if (key === 'lsct' || key === 'lsdk') {
+          L.section = e.u32();
+        }
+        e.p = s + len; if (e.p % 2) e.p++; // be tolerant of odd padding
+        if (e.p - s < len) break;
+      }
+    } catch (err) { /* keep whatever we read */ }
+  }
+
+  // ---------- channel codecs ----------
+  function chanDims(L, id) {
+    if ((id === -2 || id === -3) && L.maskRect) { const [t, l, b, r] = L.maskRect; return [b - t, r - l]; }
+    return [L.bottom - L.top, L.right - L.left];
+  }
+
+  async function inflate(bytes) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const ds = new DecompressionStream('deflate');
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    if (typeof require !== 'undefined') return new Uint8Array(require('zlib').inflateSync(bytes));
+    throw new Error('ZIP-compressed layers are not supported in this browser.');
+  }
+
+  async function decodeChan(L, ch, big) {
+    const [h, w] = chanDims(L, ch.id);
+    if (h <= 0 || w <= 0) return null;
+    const raw = ch.raw;
+    const comp = (raw[0] << 8) | raw[1];
+    const out = new Uint8Array(w * h);
+    if (comp === 0) { out.set(raw.subarray(2, 2 + w * h)); return out; }
+    if (comp === 1) {
+      const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+      const cb = big ? 4 : 2;
+      let pos = 2 + h * cb;
+      for (let y = 0; y < h; y++) {
+        const n = big ? dv.getUint32(2 + y * 4) : dv.getUint16(2 + y * 2);
+        let i = pos, end = pos + n, o = y * w, oe = o + w;
+        while (i < end && o < oe) {
+          const hb = raw[i++];
+          if (hb < 128) { const c = hb + 1; for (let k = 0; k < c; k++) if (o < oe) out[o++] = raw[i + k]; i += c; }
+          else if (hb > 128) { let c = 257 - hb; const v = raw[i++]; while (c-- && o < oe) out[o++] = v; }
+        }
+        pos = end;
+      }
+      return out;
+    }
+    if (comp === 2 || comp === 3) {
+      const d = await inflate(raw.subarray(2));
+      out.set(d.subarray(0, w * h));
+      if (comp === 3) for (let y = 0; y < h; y++) { const o = y * w; for (let x = 1; x < w; x++) out[o + x] = (out[o + x] + out[o + x - 1]) & 255; }
+      return out;
+    }
+    throw new Error('Unknown channel compression ' + comp);
+  }
+
+  function packRow(src, off, w, dst, o) {
+    let i = 0;
+    while (i < w) {
+      let j = i + 1;
+      while (j < w && j - i < 128 && src[off + j] === src[off + i]) j++;
+      if (j - i >= 3) { dst[o++] = 257 - (j - i); dst[o++] = src[off + i]; i = j; continue; }
+      j = i;
+      while (j < w && j - i < 128) { if (j + 2 < w && src[off + j] === src[off + j + 1] && src[off + j] === src[off + j + 2]) break; j++; }
+      if (j === i) j = i + 1;
+      dst[o++] = j - i - 1; for (let k = i; k < j; k++) dst[o++] = src[off + k]; i = j;
+    }
+    return o;
+  }
+
+  function encodeChan(arr, w, h, big) {
+    const cb = big ? 4 : 2;
+    const body = new Uint8Array(h * (w + Math.ceil(w / 128) + 2));
+    const counts = new Uint8Array(2 + h * cb);
+    counts[0] = 0; counts[1] = 1;
+    const dv = new DataView(counts.buffer);
+    let o = 0;
+    for (let y = 0; y < h; y++) {
+      const s = o; o = packRow(arr, y * w, w, body, o);
+      if (big) dv.setUint32(2 + y * 4, o - s); else dv.setUint16(2 + y * 2, o - s);
+    }
+    const res = new Uint8Array(counts.length + o); res.set(counts); res.set(body.subarray(0, o), counts.length);
+    return res;
+  }
+
+  // ---------- PSD write ----------
+  function writePSD(psd) {
+    const big = psd.big;
+    const li = new Writer();
+    li.i16(psd.countRaw);
+    for (const L of psd.layers) {
+      li.i32(L.top); li.i32(L.left); li.i32(L.bottom); li.i32(L.right);
+      li.u16(L.chans.length);
+      for (const c of L.chans) { li.i16(c.id); if (big) li.u64(c.raw.length); else li.u32(c.raw.length); }
+      li.push(L.blend); li.u32(L.extra.length); li.push(L.extra);
+    }
+    for (const L of psd.layers) for (const c of L.chans) li.push(c.raw);
+    let liBytes = li.done();
+    if (liBytes.length % 2) { const t = new Uint8Array(liBytes.length + 1); t.set(liBytes); liBytes = t; }
+    const out = new Writer();
+    out.push(psd.head);
+    const liLenSize = big ? 8 : 4;
+    if (!psd.layers.length) { // nothing changed: copy the original section verbatim
+      if (big) out.u64(psd.lmiRaw.length); else out.u32(psd.lmiRaw.length);
+      out.push(psd.lmiRaw);
+    } else {
+      const lmiLen = liLenSize + liBytes.length + psd.afterLI.length;
+      if (big) out.u64(lmiLen); else out.u32(lmiLen);
+      if (big) out.u64(liBytes.length); else out.u32(liBytes.length);
+      out.push(liBytes);
+      out.push(psd.afterLI);
+    }
+    out.push(psd.tail);
+    return out.done();
+  }
+
+  // ---------- image ops (Float32 / Uint8 planes, clamp-to-edge borders) ----------
+  function maxMinFilter(src, w, h, r, isMax) {
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let x = 0; x < w; x++) {
+        let v = src[o + x];
+        for (let k = -r; k <= r; k++) { let xx = x + k; xx = xx < 0 ? 0 : xx >= w ? w - 1 : xx; const s = src[o + xx]; v = isMax ? (s > v ? s : v) : (s < v ? s : v); }
+        tmp[o + x] = v;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let v = tmp[y * w + x];
+        for (let k = -r; k <= r; k++) { let yy = y + k; yy = yy < 0 ? 0 : yy >= h ? h - 1 : yy; const s = tmp[yy * w + x]; v = isMax ? (s > v ? s : v) : (s < v ? s : v); }
+        out[y * w + x] = v;
+      }
+    }
+    return out;
+  }
+  const dilate = (s, w, h, r) => maxMinFilter(s, w, h, r, true);
+  const erode = (s, w, h, r) => maxMinFilter(s, w, h, r, false);
+
+  function gaussian(src, w, h, sigma) {
+    const r = Math.max(1, Math.ceil(sigma * 3));
+    const k = new Float32Array(2 * r + 1); let sum = 0;
+    for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); sum += k[i + r]; }
+    for (let i = 0; i < k.length; i++) k[i] /= sum;
+    const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let x = 0; x < w; x++) {
+        let acc = 0;
+        for (let i = -r; i <= r; i++) { let xx = x + i; xx = xx < 0 ? 0 : xx >= w ? w - 1 : xx; acc += src[o + xx] * k[i + r]; }
+        tmp[o + x] = acc;
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let acc = 0;
+        for (let i = -r; i <= r; i++) { let yy = y + i; yy = yy < 0 ? 0 : yy >= h ? h - 1 : yy; acc += tmp[yy * w + x] * k[i + r]; }
+        out[y * w + x] = acc;
+      }
+    }
+    return out;
+  }
+
+  // box blur via integral image (sum, not mean), clamp handled by shrinking window
+  function boxSum(src, w, h, r) {
+    const I = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) { row += src[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + row; }
+    }
+    const out = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h, y + r + 1);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w, x + r + 1);
+        out[y * w + x] = I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0];
+      }
+    }
+    return out;
+  }
+
+  // connected components on a 0/1 mask; returns {lab:Int32Array, areas:Int32Array, n}
+  function components(mask, w, h, conn8) {
+    const lab = new Int32Array(w * h); const areas = [0]; const stack = new Int32Array(w * h);
+    let n = 0;
+    for (let i = 0; i < w * h; i++) {
+      if (!mask[i] || lab[i]) continue;
+      n++; let sp = 0, area = 0; stack[sp++] = i; lab[i] = n;
+      while (sp) {
+        const p = stack[--sp]; area++;
+        const x = p % w, y = (p / w) | 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          const yy = y + dy; if (yy < 0 || yy >= h) continue;
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue; if (!conn8 && dx && dy) continue;
+            const xx = x + dx; if (xx < 0 || xx >= w) continue;
+            const q = yy * w + xx;
+            if (mask[q] && !lab[q]) { lab[q] = n; stack[sp++] = q; }
+          }
+        }
+      }
+      areas.push(area);
+    }
+    return { lab, areas: Int32Array.from(areas), n };
+  }
+
+  // chamfer distance (px) from each solid pixel to the nearest non-solid pixel (outside the layer counts as non-solid)
+  function distance(solid, w, h) {
+    const INF = 1e9, d = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) d[i] = solid[i] ? INF : 0;
+    const A = 1, B = 1.4142;
+    const g = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : d[y * w + x];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x; if (!d[i]) continue;
+      d[i] = Math.min(d[i], g(x - 1, y) + A, g(x, y - 1) + A, g(x - 1, y - 1) + B, g(x + 1, y - 1) + B);
+    }
+    for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+      const i = y * w + x; if (!d[i]) continue;
+      d[i] = Math.min(d[i], g(x + 1, y) + A, g(x, y + 1) + A, g(x + 1, y + 1) + B, g(x - 1, y + 1) + B);
+    }
+    return d;
+  }
+
+  // ---------- the three cleaning steps ----------
+  function trimOutsideLine(rgb, a, w, h, band, dark) {
+    const N = w * h, solid = new Uint8Array(N);
+    let any = 0; for (let i = 0; i < N; i++) if (a[i] >= 0.5) { solid[i] = 1; any = 1; }
+    if (!any) return 0;
+    const dist = distance(solid, w, h);
+    const D = new Float32Array(N), open = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (!solid[i]) continue;
+      const lum = 0.299 * rgb[i * 3] + 0.587 * rgb[i * 3 + 1] + 0.114 * rgb[i * 3 + 2];
+      if (lum < dark) D[i] = 1; else open[i] = 1;
+    }
+    const { lab, n } = components(open, w, h, false);
+    const good = new Uint8Array(n + 1); let seeds = 0;
+    for (let i = 0; i < N; i++) if (open[i] && dist[i] > band + 2) { good[lab[i]] = 1; seeds++; }
+    if (!seeds) return 0;
+    const nearDark = dilate(D, w, h, 2);
+    let removed = 0;
+    for (let i = 0; i < N; i++) {
+      if (open[i] && !good[lab[i]] && dist[i] <= band && nearDark[i] > 0) { a[i] = 0; removed++; }
+    }
+    return removed;
+  }
+
+  function despeck(a, w, h, maxArea = 30, near = 4) {
+    const N = w * h, b = new Uint8Array(N);
+    for (let i = 0; i < N; i++) b[i] = a[i] >= 0.5 ? 1 : 0;
+    const { lab, areas, n } = components(b, w, h, true);
+    if (n <= 1) return 0;
+    const big = new Float32Array(N); let hasSmall = false;
+    for (let i = 0; i < N; i++) if (lab[i]) { if (areas[lab[i]] >= 200) big[i] = 1; else if (areas[lab[i]] < maxArea) hasSmall = true; }
+    if (!hasSmall) return 0;
+    const nz = dilate(big, w, h, near);
+    const inNear = new Int32Array(n + 1);
+    for (let i = 0; i < N; i++) { const l = lab[i]; if (l && areas[l] < maxArea && nz[i] > 0) inNear[l]++; }
+    let removed = 0;
+    for (let i = 0; i < N; i++) { const l = lab[i]; if (l && areas[l] < maxArea && inNear[l] === areas[l]) { a[i] = 0; removed++; } }
+    return removed;
+  }
+
+  /**
+   * Process one layer. rgba planes: r,g,b,a Uint8Array (w*h).
+   * opts: {sigma, gain, trim, dark, band, crumbs}
+   * returns {r,g,b,a, stats}
+   */
+  function smoothLayer(planes, w, h, opts) {
+    const N = w * h, { r: R, g: G, b: B, a: A0 } = planes;
+    const sigma = opts.sigma ?? 1.6, gain = opts.gain ?? 1.35;
+    const a = new Float32Array(N);
+    for (let i = 0; i < N; i++) a[i] = A0[i] / 255;
+    const stats = { trimmed: 0, crumbs: 0 };
+    if (opts.trim) {
+      const rgb = new Uint8Array(N * 3);
+      for (let i = 0; i < N; i++) { rgb[i * 3] = R[i]; rgb[i * 3 + 1] = G[i]; rgb[i * 3 + 2] = B[i]; }
+      stats.trimmed = trimOutsideLine(rgb, a, w, h, opts.band ?? 5, opts.dark ?? 55);
+    }
+    if (opts.crumbs !== false) stats.crumbs = despeck(a, w, h);
+
+    // 1. hard cut edges = opaque pixel right next to a truly empty one
+    const dil1 = dilate(a, w, h, 1), ero1 = erode(a, w, h, 1);
+    const tail = new Float32Array(N);
+    for (let i = 0; i < N; i++) if (a[i] > 0.04 && a[i] < 0.6) tail[i] = 1;
+    const tailNear = dilate(tail, w, h, 2);
+    const jump = new Float32Array(N);
+    for (let i = 0; i < N; i++) if (dil1[i] >= 0.5 && ero1[i] <= 0.04 && !tailNear[i]) jump[i] = 1;
+    let zone = dilate(jump, w, h, 3);
+    zone = gaussian(zone, w, h, 1.0);
+    // 2. smoothed alpha, re-sharpened, never past the local min/max
+    const sm = gaussian(a, w, h, sigma);
+    const lo = erode(a, w, h, 2), hi = dilate(a, w, h, 2);
+    const outA = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      let s = (sm[i] - 0.5) * gain + 0.5; s = s < lo[i] ? lo[i] : s > hi[i] ? hi[i] : s;
+      let v = a[i] * (1 - zone[i]) + s * zone[i];
+      if (a[i] > 0.04 && a[i] < 0.96 && v > a[i]) v = a[i];  // never thicken painted-soft pixels
+      v = Math.round(v * 255); outA[i] = v < 0 ? 0 : v > 255 ? 255 : v;
+    }
+    // 3. colour for pixels that became more visible: take it from solid neighbours
+    const out = { r: new Uint8Array(R), g: new Uint8Array(G), b: new Uint8Array(B), a: outA, stats };
+    const need = [];
+    for (let i = 0; i < N; i++) if (A0[i] < 128 && outA[i] > A0[i] + 8) need.push(i);
+    if (need.length) {
+      const wsolid = new Float32Array(N);
+      for (let i = 0; i < N; i++) wsolid[i] = A0[i] >= 128 ? 1 : 0;
+      const chans = [R, G, B].map(C => { const f = new Float32Array(N); for (let i = 0; i < N; i++) f[i] = C[i] * wsolid[i]; return f; });
+      const filled = new Uint8Array(N);
+      for (const rad of [1, 2, 4, 8]) {
+        const wb = boxSum(wsolid, w, h, rad);
+        const cs = chans.map(c => boxSum(c, w, h, rad));
+        for (const i of need) {
+          if (filled[i] || wb[i] < 1e-4) continue;
+          out.r[i] = Math.round(cs[0][i] / wb[i]); out.g[i] = Math.round(cs[1][i] / wb[i]); out.b[i] = Math.round(cs[2][i] / wb[i]);
+          filled[i] = 1;
+        }
+      }
+    }
+    return out;
+  }
+
+  const FACE_WORDS = ['sclera', 'pupil', 'iris', 'lid', 'lash', 'eye', 'brow', 'nose', 'mouth', 'mata', 'alis', 'hidung', 'mulut', 'bibir', 'lip', 'teeth', 'gigi', 'tongue', 'lidah', 'blush', 'highlight', 'shine', 'sparkle'];
+  const isFaceDetail = name => FACE_WORDS.some(wd => name.toLowerCase().includes(wd));
+  const isPixelLayer = L => L.bottom > L.top && L.right > L.left && [0, 1, 2, -1].every(id => L.chans.some(c => c.id === id));
+
+  async function getPlanes(L, big) {
+    const by = id => L.chans.find(c => c.id === id);
+    return { r: await decodeChan(L, by(0), big), g: await decodeChan(L, by(1), big), b: await decodeChan(L, by(2), big), a: await decodeChan(L, by(-1), big) };
+  }
+  function setPlanes(L, planes, big) {
+    const w = L.right - L.left, h = L.bottom - L.top;
+    const map = { 0: 'r', 1: 'g', 2: 'b', '-1': 'a' };
+    for (const c of L.chans) if (map[c.id]) c.raw = encodeChan(planes[map[c.id]], w, h, big);
+  }
+
+  return { readPSD, writePSD, decodeChan, encodeChan, smoothLayer, getPlanes, setPlanes, isFaceDetail, isPixelLayer };
+})();
+if (typeof module !== 'undefined') module.exports = ES;
+
+</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const S = { psd: null, name: '', items: [], sel: -1, view: 'after', peek: false, dirty: false };
+  const opts = () => ({ sigma: +$('sigma').value, gain: +$('gain').value, trim: $('trim').checked, dark: +$('dark').value, band: +$('band').value, crumbs: $('crumbs').checked });
+  const fmt = { sigma: v => (+v).toFixed(1), gain: v => (+v).toFixed(2), dark: v => v, band: v => v + 'px' };
+  const tick = () => new Promise(r => setTimeout(r, 0));
+
+  // ---------- theme (shared by Hadi Works tools: key hw-theme) ----------
+  const THEMES=['dark','light','auto'],TL={dark:'🌙 Dark',light:'☀️ Light',auto:'🌓 Auto'};
+  let theme='dark';try{theme=localStorage.getItem('hw-theme')||'dark'}catch(e){}
+  const applyTheme=()=>{if(theme==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=theme;$('themeBtn').textContent=TL[theme]};
+  applyTheme();
+  $('themeBtn').onclick=()=>{theme=THEMES[(THEMES.indexOf(theme)+1)%3];try{localStorage.setItem('hw-theme',theme)}catch(e){}applyTheme()};
+  // ---------- tutorial ----------
+  const tut=$('tut');
+  const openTut=(tab)=>{if(tab)showTab(tab);try{tut.showModal()}catch(e){tut.setAttribute('open','')}};
+  const showTab=t=>{tut.querySelectorAll('.tut-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));tut.querySelectorAll('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t);tut.querySelector('.tut-body').scrollTop=0};
+  tut.querySelector('.tut-tabs').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)};
+  $('tutX').onclick=()=>tut.close();
+  tut.addEventListener('click',e=>{if(e.target===tut)tut.close()});
+  $('howBtn').onclick=()=>openTut();
+  $('tutFix').onclick=e=>{e.preventDefault();openTut('fixes')};
+  let seen=null;try{seen=localStorage.getItem('es-tut')}catch(e){}
+  $('tutAgain').checked=seen!=='hide';
+  $('tutAgain').onchange=()=>{try{localStorage.setItem('es-tut',$('tutAgain').checked?'show':'hide')}catch(e){}};
+  if(seen!=='hide')openTut();
+
+  // ---------- settings ----------
+  for (const k of Object.keys(fmt)) { const upd = () => $('v-' + k).textContent = fmt[k]($(k).value); upd(); $(k).addEventListener('input', () => { upd(); settingsChanged(); }); }
+  for (const k of ['crumbs', 'trim']) $(k).addEventListener('change', settingsChanged);
+  $('trim').addEventListener('change', () => $('trimopts').classList.toggle('off', !$('trim').checked));
+  function settingsChanged() {
+    if (!S.psd) return;
+    let any = false; for (const it of S.items) if (it.out) { it.stale = true; any = true; }
+    if (any) { S.dirty = true; renderList(); $('status').textContent = 'Settings changed. Press "Smooth" again to apply them.'; $('dl').hidden = true; }
+    schedulePreview();
+  }
+
+  // ---------- file loading ----------
+  const drop = $('drop');
+  drop.onclick = () => $('file').click();
+  $('file').onchange = e => e.target.files[0] && load(e.target.files[0]);
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && load(e.dataTransfer.files[0]); };
+
+  async function load(file) {
+    $('fileinfo').textContent = 'Reading ' + file.name + '…';
+    $('dl').hidden = true; $('bar').style.width = '0'; $('status').textContent = '';
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      const psd = ES.readPSD(buf);
+      S.psd = psd; S.name = file.name.replace(/\.(psd|psb)$/i, ''); S.items = []; S.sel = -1;
+      // folder paths (layers are stored bottom-first; walk from the top)
+      const path = [], paths = new Array(psd.layers.length);
+      for (let i = psd.layers.length - 1; i >= 0; i--) {
+        const L = psd.layers[i];
+        if (L.section === 1 || L.section === 2) { paths[i] = path.join(' / '); path.push(L.name); }
+        else if (L.section === 3) { path.pop(); }
+        else paths[i] = path.join(' / ');
+      }
+      for (let i = psd.layers.length - 1; i >= 0; i--) {
+        const L = psd.layers[i];
+        for (const c of L.chans) c.orig = c.raw;
+        if (!ES.isPixelLayer(L)) continue;
+        S.items.push({ i, L, path: paths[i] || '', smooth: true, trim: !ES.isFaceDetail(L.name), planes: null, out: null, stale: false, err: null, hidden: !!(L.flags & 2) });
+      }
+      $('fileinfo').innerHTML = `<b>${esc(file.name)}</b><br>${psd.W} × ${psd.H}px · ${S.items.length} pixel layers${psd.big ? ' · PSB' : ''}`;
+      renderList();
+      $('run').disabled = !S.items.length;
+      if (!S.items.length) $('status').innerHTML = '<span class="err">No pixel layers found in this file.</span>';
+      else { const big = S.items.reduce((m, it, k) => area(it.L) > area(S.items[m].L) ? k : m, 0); select(Math.min(big, S.items.length - 1)); }
+    } catch (err) {
+      S.psd = null; $('run').disabled = true; renderList();
+      $('fileinfo').innerHTML = `<span class="err">Couldn't open this file: ${esc(err.message)}</span>`;
+    }
+  }
+  const area = L => (L.right - L.left) * (L.bottom - L.top);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function planesOf(it) {
+    if (!it.planes) it.planes = await ES.getPlanes(it.L, S.psd.big);
+    return it.planes;
+  }
+
+  // ---------- layer list ----------
+  function renderList() {
+    const list = $('list');
+    if (!S.psd || !S.items.length) { list.innerHTML = '<div class="empty" style="height:80px">No file yet.</div>'; return; }
+    list.innerHTML = '';
+    S.items.forEach((it, k) => {
+      const row = document.createElement('div');
+      row.className = 'ly' + (k === S.sel ? ' sel' : '');
+      let badge = '';
+      if (it.err) badge = `<span class="badge warn" title="${esc(it.err)}">kept original</span>`;
+      else if (it.out && it.stale) badge = '<span class="badge old">outdated</span>';
+      else if (it.out) badge = '<span class="badge ok">smoothed</span>';
+      else if (it.hidden) badge = '<span class="badge">hidden</span>';
+      row.innerHTML = `<input type="checkbox" class="cs" ${it.smooth ? 'checked' : ''} title="Smooth"><input type="checkbox" class="ct" ${it.trim ? 'checked' : ''} title="Clean lineart leftovers" ${it.smooth ? '' : 'disabled'}>
+        <div class="nm">${esc(it.L.name)}${it.path ? `<div class="path">${esc(it.path)}</div>` : ''}</div>${badge}`;
+      row.querySelector('.cs').onclick = e => { e.stopPropagation(); it.smooth = e.target.checked; if (it.out) it.stale = true; renderList(); schedulePreview(); };
+      row.querySelector('.ct').onclick = e => { e.stopPropagation(); it.trim = e.target.checked; if (it.out) it.stale = true; renderList(); schedulePreview(); };
+      const bw = row.querySelector('.badge.warn'); if (bw) bw.onclick = e => { e.stopPropagation(); $('status').innerHTML = '<span class="err">' + esc(it.L.name) + ': ' + esc(it.err) + '</span>'; };
+      row.onclick = () => select(k);
+      list.appendChild(row);
+    });
+  }
+  $('allOn').onclick = () => { S.items.forEach(it => { it.smooth = true; if (it.out) it.stale = true; }); renderList(); schedulePreview(); };
+  $('allOff').onclick = () => { S.items.forEach(it => { it.smooth = false; }); renderList(); schedulePreview(); };
+
+  function select(k) { S.sel = k; renderList(); const el = $('list').children[k]; el && el.scrollIntoView({ block: 'nearest' }); fitZoom = true; schedulePreview(); }
+
+  // ---------- preview ----------
+  let pvTimer = null, pvToken = 0, fitZoom = true;
+  function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(drawPreview, 180); }
+
+  async function processed(it) {
+    // result for preview: cached if fresh, else computed now with current settings
+    if (!it.smooth) return null;
+    if (it.out && !it.stale) return it.out;
+    const p = await planesOf(it);
+    const w = it.L.right - it.L.left, h = it.L.bottom - it.L.top;
+    const o = ES.smoothLayer(p, w, h, { ...opts(), trim: opts().trim && it.trim });
+    it.preview = o; return o;
+  }
+
+  async function drawPreview() {
+    if (!S.psd || S.sel < 0) return;
+    const my = ++pvToken, it = S.items[S.sel], L = it.L, psd = S.psd;
+    const pad = 40;
+    const x0 = Math.max(0, L.left - pad), y0 = Math.max(0, L.top - pad), x1 = Math.min(psd.W, L.right + pad), y1 = Math.min(psd.H, L.bottom + pad);
+    const W = Math.max(1, x1 - x0), H = Math.max(1, y1 - y0);
+    $('status').textContent = it.smooth && (!it.out || it.stale) && S.view === 'after' ? 'Previewing ' + L.name + '…' : $('status').textContent;
+    await tick();
+    const buf = new Float32Array(W * H * 4); // premultiplied rgb + a
+    const blend = (planes, Lr, alphaMul) => {
+      const lw = Lr.right - Lr.left;
+      const ax = Math.max(x0, Lr.left), ay = Math.max(y0, Lr.top), bx = Math.min(x1, Lr.right), by = Math.min(y1, Lr.bottom);
+      for (let y = ay; y < by; y++) for (let x = ax; x < bx; x++) {
+        const s = (y - Lr.top) * lw + (x - Lr.left), a = planes.a[s] / 255 * alphaMul; if (!a) continue;
+        const d = ((y - y0) * W + (x - x0)) * 4;
+        buf[d] = planes.r[s] / 255 * a + buf[d] * (1 - a); buf[d + 1] = planes.g[s] / 255 * a + buf[d + 1] * (1 - a);
+        buf[d + 2] = planes.b[s] / 255 * a + buf[d + 2] * (1 - a); buf[d + 3] = a + buf[d + 3] * (1 - a);
+      }
+    };
+    const showAfter = S.view === 'after' && !S.peek;
+    try {
+      if ($('below').checked) {
+        for (const ot of S.items.slice().reverse()) { // bottom → top
+          if (ot.i >= it.i) continue;
+          const Lr = ot.L; if (ot.hidden || Lr.right <= x0 || Lr.left >= x1 || Lr.bottom <= y0 || Lr.top >= y1) continue;
+          const p = showAfter && ot.out && !ot.stale && ot.smooth ? ot.out : await planesOf(ot);
+          blend(p, Lr, Lr.opacity / 255);
+          if (my !== pvToken) return;
+        }
+      }
+      const p = showAfter ? (await processed(it)) || await planesOf(it) : await planesOf(it);
+      if (my !== pvToken) return;
+      blend(p, L, 1);
+    } catch (err) { $('status').innerHTML = `<span class="err">Preview failed: ${esc(err.message)}</span>`; return; }
+    const cv = $('cv'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d'); const img = ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const a = buf[i * 4 + 3];
+      if (a > 0) { img.data[i * 4] = buf[i * 4] / a * 255; img.data[i * 4 + 1] = buf[i * 4 + 1] / a * 255; img.data[i * 4 + 2] = buf[i * 4 + 2] / a * 255; }
+      img.data[i * 4 + 3] = a * 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    cv.hidden = false; $('empty').hidden = true;
+    if (fitZoom) { fitZoom = false; const v = $('view'); const z = Math.min(v.clientWidth / W, v.clientHeight / H, 1); $('zoom').value = Math.max(0.1, z); }
+    applyZoom();
+    if (/^Previewing/.test($('status').textContent)) $('status').textContent = '';
+  }
+  function applyZoom() {
+    const z = +$('zoom').value, cv = $('cv');
+    cv.style.width = cv.width * z + 'px'; cv.style.height = cv.height * z + 'px';
+    $('v-zoom').textContent = Math.round(z * 100) + '%';
+  }
+  $('zoom').oninput = applyZoom;
+  $('below').onchange = schedulePreview;
+  for (const segId of ['ba', 'bgsel']) {
+    $(segId).onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      [...$(segId).children].forEach(x => x.classList.toggle('on', x === b));
+      if (segId === 'ba') { S.view = b.dataset.v; schedulePreview(); }
+      else $('view').className = b.dataset.v;
+    };
+  }
+  // hold to peek at the original
+  const peek = on => { if (S.peek === on || S.view !== 'after') return; S.peek = on; drawPreview(); };
+  addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT') { e.preventDefault(); peek(true); } });
+  addEventListener('keyup', e => { if (e.code === 'Space') peek(false); });
+  let holdT; $('view').addEventListener('pointerdown', () => { holdT = setTimeout(() => peek(true), 350); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('view').addEventListener(ev, () => { clearTimeout(holdT); peek(false); });
+
+  // ---------- process all ----------
+  $('run').onclick = async () => {
+    const todo = S.items.filter(it => it.smooth);
+    if (!todo.length) { $('status').textContent = 'No layers are checked.'; return; }
+    $('run').disabled = true; $('dl').hidden = true;
+    const o = opts(); let done = 0, failed = 0;
+    for (const it of S.items) if (!it.smooth) { it.out = null; it.stale = false; it.err = null; }
+    for (const it of todo) {
+      $('status').textContent = `Smoothing ${it.L.name} (${done + 1}/${todo.length})…`;
+      $('bar').style.width = (done / todo.length * 100) + '%';
+      await tick();
+      try {
+        const p = await planesOf(it);
+        const w = it.L.right - it.L.left, h = it.L.bottom - it.L.top;
+        it.out = ES.smoothLayer(p, w, h, { ...o, trim: o.trim && it.trim });
+        it.stale = false; it.err = null;
+      } catch (err) {
+        // fail-safe: this layer keeps its original pixels, the rest continue
+        it.out = null; it.err = err.message || String(err); failed++;
+        console.error(it.L.name, err);
+      }
+      done++;
+      if (done % 3 === 0) renderList();
+    }
+    $('bar').style.width = '100%';
+    renderList();
+    $('status').innerHTML = `Done: ${done - failed} layer(s) smoothed` + (failed ? ` · <span class="err">${failed} kept original (see orange badges)</span>` : '') + '.';
+    S.dirty = false; $('run').disabled = false; $('dl').hidden = false;
+    schedulePreview();
+  };
+
+  // ---------- download ----------
+  $('dl').onclick = async () => {
+    const psd = S.psd;
+    $('status').textContent = 'Building PSD…'; await tick();
+    try {
+      for (const L of psd.layers) for (const c of L.chans) c.raw = c.orig;
+      for (const it of S.items) if (it.out && !it.stale && it.smooth) ES.setPlanes(it.L, it.out, psd.big);
+      const bytes = ES.writePSD(psd);
+      ES.readPSD(bytes); // sanity check: the result must open again
+      const ext = psd.big ? '.psb' : '.psd';
+      const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+      const a = document.createElement('a'); a.href = url; a.download = S.name + '_smooth' + ext;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      $('status').textContent = 'Saved ' + S.name + '_smooth' + ext + ' (' + (bytes.length / 1e6).toFixed(1) + ' MB).';
+    } catch (err) { $('status').innerHTML = `<span class="err">Couldn't build the PSD: ${esc(err.message)}</span>`; }
+  };
+})();
+</script>
+</body>
+</html>

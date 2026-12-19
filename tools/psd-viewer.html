@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSD Viewer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%237dd3fc%22/%3E%3Cstop offset=%221%22 stop-color=%22%231e40af%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M16 10h22l10 10v34H16z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M22 38s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z%22 fill=%22%231e40af%22/%3E%3Ccircle cx=%2232%22 cy=%2238%22 r=%223.2%22 fill=%22%23fff%22/%3E%3Cpath d=%22M22 20h12M22 26h18%22 stroke=%22%2393c5fd%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4fa,#13141f);--ink:light-dark(#1e2033,#e6e8f5);--soft:light-dark(#62668a,#a0a4c8);--card:light-dark(#fff,#1c1e2e);--line:light-dark(#e1e3f0,#2c2f45);--acc:light-dark(#3b5bdb,#9fb3ff);--sel:light-dark(#e6ebff,#2a3160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;font-size:15px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;background:linear-gradient(120deg,#5b7cfa,#3b3bb3);color:#fff}
+.top h1{font-size:18px;margin:0 8px 0 0}
+.top .fn{font-size:14px;opacity:.85;margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+.tb{height:40px;padding:0 14px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff1f;color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+.tb[aria-pressed=true]{background:#fff;color:#2b2f8f}
+.wrap{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+@media(max-width:820px){.wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}}
+.stage{overflow:auto;position:relative;min-height:0;display:grid;place-items:center;padding:16px}
+.stage.checker{background:repeating-conic-gradient(light-dark(#e4e6f0,#24263a) 0 25%,light-dark(#f7f8fc,#1a1c2b) 0 50%) 0 0/24px 24px}
+.stage.white{background:#fff}.stage.dark{background:#111}.stage.green{background:#00b140}
+#cv{display:block;box-shadow:0 6px 30px #0003;image-rendering:auto}
+.empty{color:var(--soft);text-align:center;max-width:36ch}
+.empty b{display:block;font-size:20px;color:var(--ink);margin-bottom:6px}
+.side{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+@media(max-width:820px){.side{border-left:0;border-top:1px solid var(--line);overflow:auto}.layers{flex:none;overflow:visible}}
+.side h2{font-size:13px;color:var(--soft);margin:12px 14px 6px;font-weight:700}
+.layers{flex:1;overflow:auto;min-height:0;padding:0 6px 8px}
+.ly{display:flex;align-items:center;gap:6px;min-height:40px;padding:2px 6px;border-radius:10px;cursor:pointer;user-select:none}
+.ly.sel{background:var(--sel)}
+.ly .eye{flex:none;width:34px;height:34px;border-radius:8px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.ly .eye.off{opacity:.3}
+.ly .tw{flex:none;width:22px;height:30px;border:0;background:none;cursor:pointer;color:var(--soft);font-size:12px}
+.ly .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ly .nm small{color:var(--soft);margin-left:4px}
+.ly.dim .nm{opacity:.5}
+.ly .th{flex:none;width:30px;height:30px;border-radius:6px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/8px 8px;object-fit:contain}
+.ly .clipm{flex:none;color:var(--acc);font-size:13px}
+.info{padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--soft)}
+.info b{color:var(--ink)}
+.ex{padding:10px 14px 14px;border-top:1px solid var(--line);display:grid;gap:8px}
+.btn{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;text-align:left}
+.btn.pri{background:var(--acc);color:var(--card);border-color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.msg{font-size:13px;color:var(--soft);min-height:18px}
+.zoom{display:flex;gap:6px;align-items:center}
+.drop-over::after{content:"Drop the PSD";position:fixed;inset:0;display:grid;place-items:center;background:#3b5bdbcc;color:#fff;font-size:28px;font-weight:700;z-index:9}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>PSD Viewer</h1>
+  <span class="fn" id="fn">No file open</span>
+  <label class="tb" for="file">Open PSD</label><input type="file" id="file" accept=".psd,image/vnd.adobe.photoshop,application/octet-stream" hidden>
+  <div class="zoom"><button class="tb" id="zo" type="button" aria-label="Zoom out">−</button><button class="tb" id="zf" type="button">Fit</button><button class="tb" id="zi" type="button" aria-label="Zoom in">+</button></div>
+  <select class="tb" id="q" aria-label="Preview quality"><option value="light">Light preview</option><option value="normal" selected>Normal preview</option><option value="sharp">Sharp preview</option></select>
+  <select class="tb" id="bg" aria-label="Background"><option value="checker">Checker</option><option value="white">White</option><option value="dark">Dark</option><option value="green">Green</option></select>
+</div>
+<div class="wrap">
+  <div class="stage checker" id="stage"><div class="empty" id="empty"><b>Open a PSD</b>Check layers, hide or show them, and save PNGs on your iPad or phone. The file stays on this device.</div><canvas id="cv" hidden></canvas></div>
+  <aside class="side">
+    <h2>Layers</h2>
+    <div class="layers" id="layers"></div>
+    <div class="info" id="info">Select a layer to see its details.</div>
+    <div class="ex">
+      <label class="chk"><input type="checkbox" id="trim" checked> Trim empty space around PNGs</label>
+      <button class="btn pri" id="exAll" type="button" disabled>Save visible image as PNG</button>
+      <button class="btn" id="exSel" type="button" disabled>Save selected layer or folder as PNG</button>
+      <button class="btn" id="exZip" type="button" disabled>Save every visible layer (ZIP of PNGs)</button>
+      <div class="msg" id="msg"></div>
+    </div>
+  </aside>
+</div>
+<script>
+/* ---------- PSD reader, runs in a background worker so the page stays responsive ----------
+   Layers are read lazily: opening only lists them; each layer is decoded when asked for,
+   straight to a small preview (block-averaged), or at full size when a PNG is saved. */
+function psdWorker(){
+  const td=new TextDecoder('latin1');let U8=null,DV=null,REC=[],W=0,H=0;
+  async function inflate(bytes){const ds=new DecompressionStream('deflate');return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer())}
+  function unpack(src,i,len,out,o,n){const end=i+len,stop=o+n;while(o<stop&&i<end){const h=src[i++];if(h<128){const k=h+1;out.set(src.subarray(i,i+k),o);i+=k;o+=k}else if(h>128){const k=257-h;out.fill(src[i++],o,o+k);o+=k}}}
+  function index(buf){
+    U8=new Uint8Array(buf);DV=new DataView(buf);let p=0;REC=[];
+    const r8=()=>U8[p++],r16=()=>{const v=DV.getUint16(p);p+=2;return v},s16=()=>{const v=DV.getInt16(p);p+=2;return v},r32=()=>{const v=DV.getUint32(p);p+=4;return v},s32=()=>{const v=DV.getInt32(p);p+=4;return v};
+    const str=n=>{const s=td.decode(U8.subarray(p,p+n));p+=n;return s};
+    if(str(4)!=='8BPS')throw new Error('This is not a PSD file.');
+    if(r16()!==1)throw new Error('Large PSB files are not supported yet. Save as a normal PSD.');
+    p+=6;const nch=r16();H=r32();W=r32();const depth=r16(),mode=r16();
+    if(depth!==8)throw new Error('The PSD must be 8 bits per channel (this one is '+depth+'-bit).');
+    if(mode!==3)throw new Error('The PSD must be in RGB colour mode.');
+    {const a=r32();p+=a}{const b=r32();p+=b}
+    const lmLen=r32(),lmEnd=p+lmLen,layers=[];
+    if(lmLen>0){const liLen=r32();
+      if(liLen>0){const count=Math.abs(s16()),recs=[];
+        for(let i=0;i<count;i++){
+          const top=s32(),left=s32(),bottom=s32(),right=s32(),nc=r16(),chans=[];for(let c=0;c<nc;c++)chans.push({id:s16(),len:r32()});
+          p+=4;const blend=str(4),opacity=r8(),clip=r8(),flags=r8();p+=1;
+          const extra=r32(),es=p;{const a=r32();p+=a}{const b=r32();p+=b}
+          const nl=r8();let name=str(nl);p+=(4-((nl+1)%4))%4;let divider=0;
+          while(p+12<=es+extra){p+=4;const key=str(4),len=r32(),ds=p;
+            if(key==='luni'){const n=r32();let s='';for(let k=0;k<n;k++)s+=String.fromCharCode(DV.getUint16(p+k*2));name=s.replace(/\0+$/,'')}
+            if(key==='lsct'||key==='lsdk')divider=DV.getUint32(ds);p=ds+len}
+          p=es+extra;recs.push({name,top,left,w:right-left,h:bottom-top,chans,blend,opacity,clip:!!clip,hidden:!!(flags&2),divider});
+        }
+        for(const R of recs){for(const c of R.chans){c.comp=DV.getUint16(p);c.countsOff=p+2;c.dataOff=p+2+(c.comp===1?2*R.h:0);c.end=p+c.len;p+=c.len}}
+        const stack=[];let gid=0;
+        for(const R of recs){
+          if(R.divider===3){stack.push([]);continue}
+          if(R.divider===1||R.divider===2){const g={id:++gid,name:R.name,hidden:R.hidden,opacity:R.opacity,blend:R.blend},kids=stack.pop()||[];for(const L of kids)L.path.unshift(g);if(stack.length)stack[stack.length-1].push(...kids);continue}
+          R.path=[];R.idx=REC.length;REC.push(R);layers.push(R);if(stack.length)stack[stack.length-1].push(R);
+        }
+        layers.reverse();
+      }
+    }
+    p=lmEnd;
+    if(!layers.length){ // flat PSD: the merged image
+      const comp=DV.getUint16(p),R={name:'Image',top:0,left:0,w:W,h:H,blend:'norm',opacity:255,clip:false,hidden:false,path:[],chans:[],idx:0};
+      const ids=[0,1,2,-1].slice(0,Math.min(nch,4));
+      if(comp===1){let d=p+2+nch*H*2;for(let c=0;c<ids.length;c++){const co=p+2+c*H*2;let n=0;for(let y=0;y<H;y++)n+=DV.getUint16(co+2*y);R.chans.push({id:ids[c],comp:1,countsOff:co,dataOff:d,end:d+n});d+=n}}
+      else if(comp===0){for(let c=0;c<ids.length;c++)R.chans.push({id:ids[c],comp:0,dataOff:p+2+c*W*H})}
+      else throw new Error('The merged-image compression of this PSD is not supported.');
+      REC=[R];layers.push(R);
+    }
+    return{width:W,height:H,layers:layers.map(L=>({idx:L.idx,name:L.name,top:L.top,left:L.left,w:L.w,h:L.h,blend:L.blend,opacity:L.opacity,clip:L.clip,hidden:L.hidden,path:L.path}))};
+  }
+  async function channel(c,w,h){
+    const U=c.u8||U8,D=c.dv||DV;
+    if(c.comp===0)return U.subarray(c.dataOff,c.dataOff+w*h);
+    if(c.comp===1){const out=new Uint8Array(w*h);let q=c.dataOff;for(let y=0;y<h;y++){const n=D.getUint16(c.countsOff+2*y);unpack(U,q,n,out,y*w,w);q+=n}return out}
+    const d=await inflate(U.subarray(c.dataOff,c.end));
+    if(c.comp===3)for(let y=0;y<h;y++){const r=y*w;for(let x=1;x<w;x++)d[r+x]=(d[r+x]+d[r+x-1])&255}
+    return d;
+  }
+  async function decode(i,k,RR){
+    const R=RR||REC[i];if(!R||R.w<=0||R.h<=0)return null;const w=R.w,h=R.h;
+    const get=id=>R.chans.find(c=>c.id===id),c0=get(0);if(!c0)return null;
+    const ca=get(-1),A=ca?await channel(ca,w,h):null;
+    if(k<=1){const rgba=new Uint8ClampedArray(w*h*4);
+      for(let ci=0;ci<3;ci++){const c=get(ci)||c0,d=await channel(c,w,h);for(let n=0,j=ci;n<w*h;n++,j+=4)rgba[j]=d[n]}
+      if(A)for(let n=0,j=3;n<w*h;n++,j+=4)rgba[j]=A[n];else for(let j=3;j<rgba.length;j+=4)rgba[j]=255;
+      return{w,h,data:rgba};
+    }
+    // small preview: average k x k blocks, colour weighted by alpha so edges stay clean (integer sums: fast)
+    const ow=Math.ceil(w/k),oh=Math.ceil(h/k),N=ow*oh,as=new Uint32Array(N),cnt=new Uint32Array(N),sum=[new Uint32Array(N),new Uint32Array(N),new Uint32Array(N)];
+    const col=new Uint32Array(w);for(let x=0;x<w;x++)col[x]=(x/k)|0;
+    for(let y=0;y<h;y++){const ro=((y/k)|0)*ow,r=y*w;
+      if(A){for(let x=0;x<w;x++){const o=ro+col[x];cnt[o]++;as[o]+=A[r+x]}}else for(let x=0;x<w;x++){const o=ro+col[x];cnt[o]++;as[o]+=255}}
+    for(let ci=0;ci<3;ci++){const c=get(ci)||c0,d=await channel(c,w,h),S=sum[ci];
+      if(A){for(let y=0;y<h;y++){const ro=((y/k)|0)*ow,r=y*w;for(let x=0;x<w;x++){const a=A[r+x];if(a)S[ro+col[x]]+=d[r+x]*a}}}
+      else for(let y=0;y<h;y++){const ro=((y/k)|0)*ow,r=y*w;for(let x=0;x<w;x++)S[ro+col[x]]+=d[r+x]*255}}
+    const rgba=new Uint8ClampedArray(N*4),s0=sum[0],s1=sum[1],s2=sum[2];
+    for(let o=0,j=0;o<N;o++,j+=4){const a=as[o];if(a){rgba[j]=s0[o]/a;rgba[j+1]=s1[o]/a;rgba[j+2]=s2[o]/a;rgba[j+3]=a/cnt[o]}}
+    return{w:ow,h:oh,data:rgba};
+  }
+  self.onmessage=async e=>{const m=e.data;
+    try{
+      if(m.t==='open'){const buf=await m.file.arrayBuffer();self.postMessage({id:m.id,ok:index(buf)})}
+      else if(m.t==='dec'){const r=await decode(m.i,m.k);self.postMessage({id:m.id,ok:r},r?[r.data.buffer]:[])}
+      else if(m.t==='slice'){ // copy one layer's packed channel bytes, so a helper can unpack it
+        const R=REC[m.i];if(!R||!R.chans.length||R.chans.some(c=>c.comp===1&&c.dataOff!==c.countsOff+2*R.h)){self.postMessage({id:m.id,ok:null});return}
+        const st=Math.min(...R.chans.map(c=>c.countsOff-2)),en=Math.max(...R.chans.map(c=>c.end||c.dataOff+R.w*R.h)),buf=U8.slice(st,en).buffer;
+        self.postMessage({id:m.id,ok:{w:R.w,h:R.h,buf,chans:R.chans.map(c=>({id:c.id,comp:c.comp,countsOff:c.countsOff-st,dataOff:c.dataOff-st,end:(c.end||c.dataOff+R.w*R.h)-st}))}},[buf])}
+      else if(m.t==='decRaw'){const L=m.L,u8=new Uint8Array(L.buf),dv=new DataView(L.buf);for(const c of L.chans){c.u8=u8;c.dv=dv}
+        const r=await decode(0,m.k,L);self.postMessage({id:m.id,ok:r},r?[r.data.buffer]:[])}
+    }catch(err){self.postMessage({id:m.id,err:String(err&&err.message||err)})}
+  };
+}
+// ZIP (store) from PSD to PNGTuber+
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(files){
+  const enc=new TextEncoder(),chunks=[],cen=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),d=f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    chunks.push(h.buffer,nm,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);off+=30+nm.length+d.length;
+  }
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0);
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...chunks,...cen,e.buffer],{type:'application/zip'});
+}
+
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLEND={'norm':'source-over','pass':'source-over','mul ':'multiply','scrn':'screen','over':'overlay','dark':'darken','lite':'lighten','div ':'color-dodge','idiv':'color-burn','hLit':'hard-light','sLit':'soft-light','diff':'difference','smud':'exclusion','hue ':'hue','sat ':'saturation','colr':'color','lum ':'luminosity','lddg':'lighter'};
+const BNAME={'norm':'Normal','pass':'Pass through','mul ':'Multiply','scrn':'Screen','over':'Overlay','dark':'Darken','lite':'Lighten','div ':'Color dodge','idiv':'Color burn','hLit':'Hard light','sLit':'Soft light','diff':'Difference','smud':'Exclusion','hue ':'Hue','sat ':'Saturation','colr':'Color','lum ':'Luminosity','lddg':'Add (glow)'};
+const op=b=>BLEND[b]||'source-over';
+const MAXPX=16e6; // iPad canvas limit is about 16.7 million pixels
+let DOC=null,ROOT=null,SEL=null,zoom=0,prevS=1,K=1,uid=0,loading=false;
+const say=t=>$('msg').textContent=t;
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+/* worker link */
+let WK=null,HELP=[],rid=0;const pend=new Map();
+const WURL=URL.createObjectURL(new Blob(['('+psdWorker.toString()+')()'],{type:'text/javascript'}));
+function mkWorker(){const w=new Worker(WURL);
+  w.onmessage=e=>{const p=pend.get(e.data.id);if(!p)return;pend.delete(e.data.id);e.data.err?p.no(new Error(e.data.err)):p.ok(e.data.ok)};
+  w.onerror=()=>{for(const p of pend.values())p.no(new Error('The browser ran out of memory reading this PSD.'));pend.clear()};return w}
+function startWorker(){
+  if(WK)WK.terminate();HELP.forEach(h=>h.terminate());for(const p of pend.values())p.no(new Error('Cancelled.'));pend.clear();
+  WK=mkWorker();HELP=[];const n=Math.max(0,Math.min(3,(navigator.hardwareConcurrency||2)-2));for(let i=0;i<n;i++)HELP.push(mkWorker());
+}
+const send=(w,m,tr)=>new Promise((ok,no)=>{const id=++rid;pend.set(id,{ok,no});w.postMessage({...m,id},tr||[])});
+const ask=m=>send(WK,m);
+// preview of one layer: the main reader copies its bytes, a helper unpacks them
+async function preview(n,lane){
+  const h=HELP[lane-1];if(!h)return ask({t:'dec',i:n.idx,k:K});
+  const L=await ask({t:'slice',i:n.idx});if(!L)return ask({t:'dec',i:n.idx,k:K});
+  return send(h,{t:'decRaw',L,k:K},[L.buf]);
+}
+function toCanvas(r){if(!r)return null;const c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').putImageData(new ImageData(r.data,r.w,r.h),0,0);return c}
+
+/* ---------- tree ---------- */
+function build(doc){
+  const root={type:'group',name:'root',children:[],hidden:false,opacity:1,blend:'pass',open:true},G=new Map();
+  for(const L of doc.layers){
+    let box=root;
+    for(const g of L.path||[]){let n=G.get(g.id);if(!n){n={type:'group',id:++uid,name:g.name,hidden:g.hidden,opacity:(g.opacity??255)/255,blend:g.blend||'pass',children:[],open:false,parent:box};G.set(g.id,n);box.children.push(n)}box=n}
+    box.children.push({type:'layer',id:++uid,idx:L.idx,name:L.name,hidden:L.hidden,opacity:L.opacity/255,blend:L.blend,clip:L.clip,left:L.left,top:L.top,w:L.w,h:L.h,pv:null,parent:box});
+  }
+  return root;
+}
+/* ---------- render: G(n) gives a canvas covering the layer's box (small preview or full size) ---------- */
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function free(c){if(c){c.width=c.height=0}}
+async function render(node,s,ctx,W,H,G){
+  const list=node.children.slice().reverse();
+  for(let i=0;i<list.length;i++){
+    const n=list[i];if(n.clip&&list.slice(0,i).some(x=>!x.clip))continue;
+    const clips=[];for(let j=i+1;j<list.length&&list[j].clip;j++)clips.push(list[j]);
+    if(n.hidden)continue;
+    await drawNode(n,clips.filter(c=>!c.hidden),ctx,s,W,H,G);
+  }
+}
+async function put(n,ctx,s,G){const c=await G(n);if(c){ctx.drawImage(c,n.left*s,n.top*s,n.w*s,n.h*s);G.done&&G.done(n,c)}}
+async function drawContent(n,ctx,s,W,H,G){if(n.type==='layer')await put(n,ctx,s,G);else await render(n,s,ctx,W,H,G)}
+async function drawNode(n,clips,ctx,s,W,H,G){
+  if(n.type==='layer'&&!clips.length){ctx.save();ctx.globalAlpha=n.opacity;ctx.globalCompositeOperation=op(n.blend);await put(n,ctx,s,G);ctx.restore();return}
+  const T=mk(W,H),t=T.getContext('2d');await drawContent(n,t,s,W,H,G);
+  if(clips.length){
+    const base=mk(W,H);base.getContext('2d').drawImage(T,0,0);
+    for(const c of clips){const C=mk(W,H),cx=C.getContext('2d');await drawContent(c,cx,s,W,H,G);cx.globalCompositeOperation='destination-in';cx.drawImage(base,0,0);
+      t.save();t.globalAlpha=c.opacity;const o=op(c.blend);t.globalCompositeOperation=o==='source-over'?'source-atop':o;t.drawImage(C,0,0);t.restore();free(C)}
+    free(base);
+  }
+  ctx.save();ctx.globalAlpha=n.opacity;ctx.globalCompositeOperation=op(n.blend);ctx.drawImage(T,0,0);ctx.restore();free(T);
+}
+const prevG=n=>n.pv;
+// full size: one layer decoded at a time, dropped right after it is drawn
+const fullG=Object.assign(async n=>toCanvas(await ask({t:'dec',i:n.idx,k:1})),{done:(n,c)=>free(c)});
+async function composite(node,s,G,whole){
+  const W=Math.max(1,Math.round(DOC.width*s)),H=Math.max(1,Math.round(DOC.height*s)),c=mk(W,H),x=c.getContext('2d');
+  if(whole)await render(ROOT,s,x,W,H,G);else await drawNode(node,[],x,s,W,H,G);
+  return c;
+}
+/* ---------- preview ---------- */
+let rq=0,drawing=false,again=false;
+function redraw(){cancelAnimationFrame(rq);rq=requestAnimationFrame(async()=>{
+  if(drawing){again=true;return}drawing=true;
+  try{const src=await composite(ROOT,prevS,prevG,true),cv=$('cv');if(cv.width!==src.width||cv.height!==src.height){cv.width=src.width;cv.height=src.height}
+    const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(src,0,0);free(src);applyZoom()}
+  finally{drawing=false;if(again){again=false;redraw()}}})}
+function applyZoom(){
+  const cv=$('cv'),st=$('stage');if(!DOC)return;
+  if(zoom===0){const fit=Math.min((st.clientWidth-32)/DOC.width,(st.clientHeight-32)/DOC.height,8);cv.style.width=Math.round(DOC.width*fit)+'px';$('zf').textContent='Fit'}
+  else{cv.style.width=Math.round(DOC.width*zoom)+'px';$('zf').textContent=Math.round(zoom*100)+'%'}
+  st.style.placeItems=zoom&&DOC.width*zoom>st.clientWidth?'start':'center';
+}
+function curScale(){const st=$('stage');return zoom||Math.min((st.clientWidth-32)/DOC.width,(st.clientHeight-32)/DOC.height,8)}
+$('zi').onclick=()=>{if(!DOC)return;zoom=Math.min(4,curScale()*1.5);applyZoom()};
+$('zo').onclick=()=>{if(!DOC)return;zoom=Math.max(.05,curScale()/1.5);applyZoom()};
+$('zf').onclick=()=>{zoom=0;applyZoom()};
+addEventListener('resize',()=>applyZoom());
+$('bg').onchange=e=>{$('stage').className='stage '+e.target.value};
+
+/* ---------- layer list ---------- */
+const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const FOLD='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" opacity=".7"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const all=[];
+function list(){
+  all.length=0;const rows=[];
+  const walk=(n,d,dim)=>{for(const c of n.children){all.push(c);const off=dim||c.hidden;
+    rows.push(`<div class="ly${c===SEL?' sel':''}${dim?' dim':''}" data-id="${c.id}" style="padding-left:${6+d*16}px">
+      <button class="eye${c.hidden?' off':''}" type="button" data-eye="${c.id}" aria-label="${c.hidden?'Show':'Hide'} ${esc(c.name)}">${EYE}</button>
+      ${c.type==='group'?`<button class="tw" type="button" data-tw="${c.id}" aria-label="${c.open?'Close':'Open'} folder">${c.open?'▼':'▶'}</button>${FOLD}`:(c.clip?'<span class="clipm" title="Clipped to the layer below">↳</span>':'')+`<canvas class="th" width="30" height="30" data-th="${c.id}"></canvas>`}
+      <span class="nm">${esc(c.name)}${c.opacity<1?`<small>${Math.round(c.opacity*100)}%</small>`:''}</span></div>`);
+    if(c.type==='group'&&c.open)walk(c,d+1,off)}};
+  walk(ROOT,0,false);
+  $('layers').innerHTML=rows.join('');
+  for(const t of $('layers').querySelectorAll('[data-th]'))thumb(byId(t.dataset.th),t);
+}
+function thumb(n,t){t=t||$('layers').querySelector(`[data-th="${n.id}"]`);const c=n&&n.pv;if(!t||!c)return;
+  const k=Math.min(30/c.width,30/c.height),x=t.getContext('2d');x.clearRect(0,0,30,30);x.drawImage(c,(30-c.width*k)/2,(30-c.height*k)/2,c.width*k,c.height*k)}
+const byId=id=>all.find(x=>x.id==id);
+$('layers').addEventListener('click',e=>{
+  const ey=e.target.closest('[data-eye]'),tw=e.target.closest('[data-tw]'),row=e.target.closest('[data-id]');
+  if(ey){const n=byId(ey.dataset.eye);n.hidden=!n.hidden;list();redraw();return}
+  if(tw){const n=byId(tw.dataset.tw);n.open=!n.open;list();return}
+  if(row){SEL=byId(row.dataset.id);list();info()}
+});
+function info(){
+  const n=SEL;if(!n){$('info').textContent='Select a layer to see its details.';$('exSel').disabled=true;return}
+  $('exSel').disabled=loading;
+  if(n.type==='group'){let c=0;const cnt=g=>g.children.forEach(x=>x.type==='group'?cnt(x):c++);cnt(n);
+    $('info').innerHTML=`<b>${esc(n.name)}</b> · folder · ${c} layer${c===1?'':'s'} · ${BNAME[n.blend]||esc(n.blend)} · ${Math.round(n.opacity*100)}%`}
+  else $('info').innerHTML=`<b>${esc(n.name)}</b> · ${n.w}×${n.h} px at ${n.left}, ${n.top} · ${BNAME[n.blend]||esc(n.blend)} · ${Math.round(n.opacity*100)}%${n.clip?' · clipped':''}`;
+}
+
+/* ---------- export ---------- */
+function trimCanvas(c){
+  const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++){const r=y*w*4;for(let x=0;x<w;x++)if(d[r+x*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  if(x1<0)return null;const o=mk(x1-x0+1,y1-y0+1);o.getContext('2d').drawImage(c,-x0,-y0);return o;
+}
+const fullScale=()=>Math.min(1,Math.sqrt(MAXPX/(DOC.width*DOC.height)));
+const png=c=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('The browser ran out of memory making this PNG.')),'image/png'));
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000)}
+const base=()=>(DOC.name||'image').replace(/\.psd$/i,'');
+const clean=s=>String(s).replace(/[\\/:*?"<>|]+/g,'_').trim()||'layer';
+async function busy(btn,fn){btn.disabled=true;try{await fn()}catch(e){say(e.message||String(e))}finally{btn.disabled=false}}
+const countLayers=n=>n.type==='layer'?(n.hidden?0:1):n.hidden?0:n.children.reduce((a,c)=>a+countLayers(c),0);
+function progG(total){let i=0;return Object.assign(async n=>{say(`Reading full-size layer ${++i} of ${total}…`);return fullG(n)},{done:fullG.done})}
+$('exAll').onclick=e=>busy(e.target,async()=>{
+  const s=fullScale();let c=await composite(ROOT,s,progG(countLayers(ROOT)),true);say('Making the PNG…');await tick();
+  if($('trim').checked){const t=trimCanvas(c);free(c);c=t}if(!c)return say('Nothing visible to save.');
+  save(await png(c),base()+'.png');say(s<1?`Saved at ${Math.round(s*100)}% size: this PSD is bigger than the iPad canvas limit.`:'Saved.');free(c)});
+$('exSel').onclick=e=>busy(e.target,async()=>{const n=SEL;if(!n)return;say('Reading the full-size '+(n.type==='group'?'folder':'layer')+'…');await tick();
+  let c;
+  if(n.type==='layer'&&$('trim').checked){c=await fullG(n);if(!c)return say('This layer is empty.')}
+  else{const s=fullScale(),W=Math.round(DOC.width*s),H=Math.round(DOC.height*s);c=mk(W,H);const x=c.getContext('2d');
+    if(n.type==='layer')await put(n,x,s,fullG);else await drawNode(Object.assign({},n,{hidden:false,opacity:1,blend:'norm'}),[],x,s,W,H,progG(countLayers(Object.assign({},n,{hidden:false}))));
+    if($('trim').checked){const t=trimCanvas(c);free(c);c=t}}
+  if(!c)return say('Nothing to save in this '+(n.type==='group'?'folder':'layer')+'.');
+  say('Making the PNG…');save(await png(c),clean(n.name)+'.png');say('Saved "'+n.name+'".'+(n.type==='group'?' Hidden layers inside the folder stay hidden.':''));free(c)});
+$('exZip').onclick=e=>busy(e.target,async()=>{
+  const items=[],out=[],names=new Set(),trim=$('trim').checked,s=fullScale();
+  const walk=(g,pre)=>{for(const c of g.children){if(c.hidden)continue;if(c.type==='group')walk(c,pre+clean(c.name)+'/');else items.push([c,pre])}};walk(ROOT,'');
+  if(!items.length)return say('No visible layers.');
+  for(let i=0;i<items.length;i++){const [n,pre]=items[i];say(`Saving layer ${i+1} of ${items.length}…`);
+    const L=await fullG(n);if(!L)continue;let c=L;
+    if(!trim){c=mk(Math.round(DOC.width*s),Math.round(DOC.height*s));c.getContext('2d').drawImage(L,n.left*s,n.top*s,n.w*s,n.h*s);free(L)}
+    let nm=pre+clean(n.name),k=2;while(names.has(nm))nm=pre+clean(n.name)+' '+k++;names.add(nm);
+    out.push({name:nm+'.png',data:new Uint8Array(await (await png(c)).arrayBuffer())});free(c)}
+  say('Packing the ZIP…');await tick();
+  save(zip(out),base()+'_layers.zip');say(`Saved ${out.length} layers. Clipped layers are saved on their own, without the clip.`)});
+
+/* ---------- open ---------- */
+const PREV={light:1600,normal:2400,sharp:4096};
+async function open(f){
+  if(!f)return;say('');startWorker();
+  $('fn').textContent='Reading '+f.name+'…';['exAll','exZip','exSel'].forEach(id=>$(id).disabled=true);
+  try{
+    const doc=await ask({t:'open',file:f});
+    doc.name=f.name;DOC=doc;ROOT=build(doc);SEL=null;zoom=0;
+    K=Math.max(1,Math.ceil(Math.max(doc.width,doc.height)/PREV[$('q').value]));prevS=1/K;
+    $('empty').hidden=true;$('cv').hidden=false;list();info();
+    const layers=[];const walk=g=>{for(const c of g.children){if(c.type==='group')walk(c);else layers.push(c)}};walk(ROOT);
+    // visible layers first so the picture fills in quickly
+    layers.sort((a,b)=>(isShown(a)?0:1)-(isShown(b)?0:1));
+    loading=true;let last=0;
+    let next=0,done=0;
+    const lane=async li=>{while(next<layers.length){const n=layers[next++];
+      n.pv=toCanvas(await preview(n,li));thumb(n);done++;
+      $('fn').textContent=`${f.name} · reading layers ${done} of ${layers.length}`;
+      if(performance.now()-last>1200){redraw();last=performance.now()}}};
+    await Promise.all(Array.from({length:HELP.length+1},(_,i)=>lane(i))); // the reader and its helpers work at the same time
+    loading=false;redraw();
+    $('fn').textContent=`${f.name} · ${doc.width}×${doc.height} · ${layers.length} layers`;
+    ['exAll','exZip'].forEach(id=>$(id).disabled=false);info();
+    if(doc.width*doc.height>MAXPX)say('This PSD is very large. Full-size PNGs are saved smaller to fit the iPad memory limit.');
+  }catch(e){loading=false;if(e.message==='Cancelled.')return;$('fn').textContent='Could not open '+f.name;say(e.message||'This file could not be read.')}
+}
+const isShown=n=>{for(let x=n;x;x=x.parent)if(x.hidden)return false;return true};
+$('file').onchange=e=>open(e.target.files[0]);
+$('q').onchange=()=>{if(DOC&&!loading&&$('file').files[0])open($('file').files[0])};
+addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drop-over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop-over')});
+addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop-over');open(e.dataTransfer.files[0])});
+}
+</script>
+
+</body>
+</html>

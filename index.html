@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hadi Works</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23b6a8ff%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ff7cc0%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22url(%23g)%22/%3E%3Cpath d=%22M21 15v34M43 15v34M21 32h22%22 stroke=%22%23fff%22 stroke-width=%228%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Halaman launcher pribadi yang mengumpulkan semua alat dan aplikasi web buatan sendiri sebagai ikon aplikasi. Alat yang ada di GitHub dibuka di tab baru, alat HTML offline dibuka langsung di dalam halaman, dan alat yang bersaudara diringkas jadi satu ikon grup. Ada pencarian, mode edit untuk menyembunyikan ikon, dan tombol untuk menambah tautan atau file HTML sendiri. Tampilan lembut ungu lavender dengan panel indigo gelap, mirip layar beranda ponsel atau start page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e6e5f4,#17162b);--ink:light-dark(#24224a,#ecebff);--soft:light-dark(#6f6c98,#a29fd0);--tile:light-dark(#f3f2fb,#2a2850);--panel:light-dark(#eeedf8,#201e3d);--hi:light-dark(#ffffff,#2d2b52);--sh:light-dark(#c9c7e399,#0a091666);--night:#25234d;--night2:#1a1838;--acc:#8b7bff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:radial-gradient(120% 140% at 85% 0%,#3a3672 0%,var(--night) 45%,var(--night2) 100%);color:#ecebff;position:relative;padding-bottom:70px}
+.nav{display:flex;align-items:center;gap:12px;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;margin-right:auto}
+.logo i{width:38px;height:38px;display:block}.logo i svg{width:100%;height:100%;display:block}
+.nb{height:44px;padding:0 16px;border-radius:14px;border:1px solid #ffffff22;background:#ffffff12;color:#ecebff;cursor:pointer;font-weight:600;font-size:15px}
+.nb[aria-pressed=true]{background:#ecebff;color:#25234d}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end;padding:22px 0 10px}
+.top h1{font-size:clamp(40px,6vw,64px);line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+.top p{margin:12px 0 0;color:#c4c1ec;max-width:46ch}
+.search{display:flex;align-items:center;gap:10px;height:54px;padding:0 18px;border-radius:18px;background:#0f0e24aa;box-shadow:inset 0 2px 6px #0006}
+.search input{flex:1;background:none;border:0;outline:0;color:#fff;height:100%}
+.search input::placeholder{color:#9c99c8}
+.nums{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nums div{flex:1 1 110px;padding:12px 14px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff1a}
+.nums b{display:block;font-size:26px;line-height:1.1}
+.nums span{font-size:13px;color:#c4c1ec}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:70px;display:block}
+.hero{padding-bottom:90px}
+@media(max-width:760px){.top{grid-template-columns:1fr}.nb .t{display:none}}
+</style>
+<section class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <div class="logo"><i id="logoI"></i>Hadi Works</div>
+      <button class="nb" id="addBtn" type="button">+ <span class="t">Tambah</span></button>
+      <button class="nb" id="editBtn" type="button" aria-pressed="false">Atur</button>
+    </nav>
+    <div class="top">
+      <div>
+        <h1>Semua alatku,<br>satu tempat.</h1>
+        <p>Ketuk ikon untuk membuka. Yang di GitHub terbuka di tab baru, yang offline terbuka langsung di sini.</p>
+      </div>
+      <div>
+        <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9c99c8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Cari alat" aria-label="Cari alat"></label>
+        <div class="nums"><div><b id="nGh">0</b><span>di GitHub</span></div><div><b id="nOff">0</b><span>offline</span></div><div><b id="nHid">0</b><span>disembunyikan</span></div></div>
+      </div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70V40C240 40 300 0 520 0h400c220 0 280 40 520 40v30z" fill="var(--bg)"/></svg>
+</section>
+
+<style>
+main{padding:0 0 64px;margin-top:-34px;position:relative}
+.editbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 18px;border-radius:18px;background:var(--panel);box-shadow:0 10px 30px var(--sh)}
+.edit .editbar{display:flex}
+.editbar label{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}
+.editbar input{width:20px;height:20px;accent-color:var(--acc)}
+.editbar .sp{flex:1}
+.eb{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;border:0;background:var(--tile);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer;box-shadow:3px 3px 8px var(--sh),-3px -3px 8px var(--hi)}
+.iomsg{flex-basis:100%;font-size:14px;color:var(--soft)}
+.iomsg:empty{display:none}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px;align-items:stretch}
+.grp{padding:22px 18px 28px;border-radius:30px;background:var(--panel);box-shadow:0 14px 36px var(--sh),inset 0 1px 0 var(--hi)}
+.grp h2{font-size:15px;font-weight:700;color:var(--ink);margin:0 0 22px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grp h2 span{font-size:12px;font-weight:600;color:var(--soft);background:var(--bg);padding:3px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:24px 8px;justify-items:center}
+.app{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;text-decoration:none;color:inherit;background:none;border:0;padding:0;cursor:pointer;width:100%;max-width:120px}
+.ic{position:relative;width:80px;height:80px;border-radius:25px;background:var(--tile);display:grid;place-items:center;box-shadow:7px 7px 16px var(--sh),-7px -7px 16px var(--hi);transition:transform .15s}
+.app:hover .ic{transform:translateY(-3px)}
+.ic svg{width:42px;height:42px}
+.ic svg.fv{width:54px;height:54px;filter:drop-shadow(0 6px 10px #0003)}
+.row .ic svg.fv{width:34px;height:34px}
+.app b{font-size:14px;font-weight:700;line-height:1.25}
+.app small{display:block;font-size:12px;color:var(--soft);margin-top:-6px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.app.off .ic{opacity:.45}
+.eye{display:none;position:absolute;top:-8px;left:-8px;width:32px;height:32px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;z-index:2}
+.edit .eye{display:grid;place-items:center}
+.app.hid{display:none}
+.showhid .app.hid{display:flex}
+.showhid .app.hid .ic{opacity:.35}
+.empty{color:var(--soft);padding:30px 0;grid-column:1/-1;text-align:center}
+</style>
+<main class="wrap" id="main">
+  <div class="editbar">
+    <span>Ketuk tanda mata di ikon untuk menyembunyikan atau memunculkan. Pakai Ekspor dan Impor untuk membawa tambahanmu ke perangkat lain.</span>
+    <label><input type="checkbox" id="showHid"> Tampilkan yang disembunyikan</label>
+    <span class="sp"></span>
+    <button type="button" class="eb" id="expBtn">Ekspor cadangan</button>
+    <label class="eb" for="impIn">Impor cadangan</label><input type="file" id="impIn" accept=".json,application/json" hidden>
+    <span id="ioMsg" class="iomsg" role="status"></span>
+  </div>
+  <div id="list"></div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:none;place-items:end center;background:#0c0b1f88;padding:16px}
+.sheet.on{display:grid}
+.sheet .box{width:min(560px,100%);background:var(--bg);border-radius:28px;padding:22px;box-shadow:0 20px 60px #0008;margin-bottom:max(0px,env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{place-items:center}}
+.sheet h3{margin:0 0 4px;font-size:22px}
+.sheet .sub{margin:0 0 16px;color:var(--soft);font-size:14px}
+.row{display:flex;align-items:center;gap:14px;padding:10px;border-radius:18px;text-decoration:none;color:inherit;width:100%;background:none;border:0;text-align:left;cursor:pointer;min-height:60px}
+.row:hover{background:var(--tile)}
+.row .ic{width:48px;height:48px;border-radius:16px;box-shadow:4px 4px 10px var(--sh),-4px -4px 10px var(--hi);flex:none}
+.row .ic svg{width:26px;height:26px}
+.row b{display:block;font-size:15px}
+.row span{font-size:13px;color:var(--soft)}
+.close{margin-top:12px;width:100%;height:48px;border-radius:16px;border:0;background:var(--tile);font-weight:700;cursor:pointer;box-shadow:4px 4px 10px var(--sh),-4px -4px 10px var(--hi)}
+.f label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+.f input,.f select{width:100%;height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--tile);box-shadow:inset 3px 3px 7px var(--sh),inset -3px -3px 7px var(--hi)}
+.f input[type=file]{padding:12px 14px;height:auto}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;height:44px;border-radius:14px;border:0;background:var(--tile);cursor:pointer;font-weight:600;box-shadow:3px 3px 8px var(--sh),-3px -3px 8px var(--hi)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.acts{display:flex;gap:10px;margin-top:18px}
+.acts button{flex:1;height:48px;border-radius:16px;border:0;font-weight:700;cursor:pointer;background:var(--tile)}
+.acts .ok{background:var(--acc);color:#fff}
+.msg{font-size:13px;color:#d0567a;min-height:18px;margin-top:6px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="box" id="sheetBox"></div></div>
+
+<style>
+.viewer{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;background:var(--night2)}
+.viewer.on{display:flex}
+.vbar{display:flex;align-items:center;gap:10px;padding:10px 14px;color:#ecebff}
+.vbar b{margin-right:auto;font-size:16px}
+.vbar a,.vbar button{height:40px;padding:0 14px;border-radius:12px;border:1px solid #ffffff22;background:#ffffff12;color:#ecebff;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
+.viewer iframe{flex:1;width:100%;border:0;background:#fff}
+</style>
+<div class="viewer" id="viewer">
+  <div class="vbar"><b id="vTitle"></b><a id="vTab" href="#" target="_blank" rel="noopener">Tab baru</a><button type="button" id="vClose">Tutup</button></div>
+  <iframe id="vFrame" title="Alat offline"></iframe>
+</div>
+
+<script>
+{
+const GH='https://hadidhan.github.io/',ART='https://claude.ai/artifact/';
+/* ikon: [warna1, warna2, isi svg] */
+const IC={
+ layers:['#7c6cff','#4fc3ff','<path d="M24 6 4 16l20 10 20-10z" fill="url(#g)"/><path d="m4 24 20 10 20-10M4 32l20 10 20-10" stroke="url(#g)" stroke-width="4" fill="none" stroke-linejoin="round"/>'],
+ mouth:['#ff7aa8','#ffb36b','<path d="M6 20c6 12 30 12 36 0-8 4-28 4-36 0z" fill="url(#g)"/><path d="M14 26c3 6 17 6 20 0" fill="#fff" opacity=".8"/>'],
+ resize:['#4fd1c5','#7c6cff','<rect x="6" y="18" width="24" height="24" rx="6" fill="url(#g)"/><path d="M26 6h16v16M42 6 28 20" stroke="url(#g)" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+ rig:['#a78bfa','#f472b6','<circle cx="12" cy="36" r="6" fill="url(#g)"/><circle cx="36" cy="12" r="6" fill="url(#g)"/><circle cx="34" cy="38" r="5" fill="url(#g)"/><path d="M12 36 36 12M34 38 24 24" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/>'],
+ bone:['#94a3b8','#7c6cff','<path d="M10 14a5 5 0 1 1 8-4l20 20a5 5 0 1 1-4 8L14 18a5 5 0 0 1-4-4z" fill="url(#g)"/>'],
+ task:['#34d399','#3b82f6','<rect x="6" y="6" width="36" height="36" rx="10" fill="url(#g)"/><path d="m15 24 6 6 12-12" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ box:['#fbbf24','#f97316','<path d="M24 4 42 13v22L24 44 6 35V13z" fill="url(#g)"/><path d="m6 13 18 9 18-9M24 22v22" stroke="#fff" stroke-width="3" opacity=".75" fill="none"/>'],
+ piket:['#60a5fa','#a78bfa','<rect x="6" y="10" width="36" height="32" rx="8" fill="url(#g)"/><path d="M16 4v10M32 4v10" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/><path d="M14 26h6M28 26h6M14 34h6" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'],
+ cal:['#f472b6','#8b5cf6','<rect x="6" y="8" width="36" height="34" rx="9" fill="url(#g)"/><rect x="6" y="8" width="36" height="10" rx="5" fill="#fff" opacity=".35"/><text x="24" y="37" font-size="16" font-weight="800" text-anchor="middle" fill="#fff" font-family="sans-serif">15</text>'],
+ web:['#38bdf8','#6366f1','<circle cx="24" cy="24" r="19" fill="url(#g)"/><path d="M5 24h38M24 5c8 8 8 30 0 38M24 5c-8 8-8 30 0 38" stroke="#fff" stroke-width="2.6" fill="none" opacity=".8"/>'],
+ shop:['#fb7185','#f59e0b','<path d="M8 16h32l-3 26H11z" fill="url(#g)"/><path d="M17 18v-6a7 7 0 0 1 14 0v6" stroke="url(#g)" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+ money:['#22c55e','#14b8a6','<rect x="6" y="26" width="8" height="16" rx="3" fill="url(#g)"/><rect x="20" y="16" width="8" height="26" rx="3" fill="url(#g)"/><rect x="34" y="6" width="8" height="36" rx="3" fill="url(#g)"/>'],
+ star:['#fde047','#fb923c','<path d="m24 4 6 13 14 2-10 10 3 14-13-7-13 7 3-14L4 19l14-2z" fill="url(#g)"/>'],
+ spark:['#c4b5fd','#93c5fd','<path d="M24 4c2 12 8 18 20 20-12 2-18 8-20 20-2-12-8-18-20-20 12-2 18-8 20-20z" fill="url(#g)"/>'],
+ html:['#f97316','#ef4444','<path d="M10 4h20l10 10v30H10z" fill="url(#g)"/><path d="m20 24-5 5 5 5M28 24l5 5-5 5" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ link:['#818cf8','#22d3ee','<path d="M20 28a8 8 0 0 0 11 0l7-7a8 8 0 0 0-11-11l-3 3M28 20a8 8 0 0 0-11 0l-7 7a8 8 0 0 0 11 11l3-3" stroke="url(#g)" stroke-width="5" fill="none" stroke-linecap="round"/>']
+};
+const FAV={"pngtuber": ["#7c6cff", "#3fb8ff", "<path d=\"M32 12 52 23 32 34 12 23z\" fill=\"#fff\"/><path d=\"m12 32 20 11 20-11M12 41l20 11 20-11\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"], "magenta": ["#ff3fbf", "#a21caf", "<g transform=\"rotate(-45 32 32)\"><rect x=\"10\" y=\"23\" width=\"44\" height=\"18\" rx=\"9\" fill=\"#fff\"/><rect x=\"25\" y=\"23\" width=\"14\" height=\"18\" fill=\"#ffc2ea\"/><circle cx=\"29\" cy=\"29\" r=\"1.8\" fill=\"#a21caf\"/><circle cx=\"35\" cy=\"35\" r=\"1.8\" fill=\"#a21caf\"/></g>"], "cutter": ["#22d3ee", "#0369a1", "<circle cx=\"20\" cy=\"45\" r=\"7\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/><circle cx=\"44\" cy=\"45\" r=\"7\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/><path d=\"M25 40 46 12M39 40 18 12\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/>"], "mouth": ["#ff7aa8", "#ff9f43", "<path d=\"M12 26c6 18 34 18 40 0z\" fill=\"#fff\"/><path d=\"M22 36c4 6 16 6 20 0\" fill=\"#ff5d8f\"/>"], "emote": ["#a3e635", "#16a34a", "<rect x=\"12\" y=\"30\" width=\"22\" height=\"22\" rx=\"6\" fill=\"#fff\"/><path d=\"M36 12h16v16M52 12 38 26\" stroke=\"#fff\" stroke-width=\"5.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "rig": ["#c084fc", "#6b21a8", "<path d=\"M16 48 32 30 48 16M32 30l14 16\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"48\" r=\"6\" fill=\"#fff\"/><circle cx=\"32\" cy=\"30\" r=\"6\" fill=\"#fff\"/><circle cx=\"48\" cy=\"16\" r=\"6\" fill=\"#fff\"/><circle cx=\"46\" cy=\"46\" r=\"5\" fill=\"#fff\"/>"], "task": ["#34d399", "#047857", "<rect x=\"13\" y=\"13\" width=\"38\" height=\"38\" rx=\"11\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/><path d=\"m22 32 7 7 13-14\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "stok": ["#fbbf24", "#ea580c", "<path d=\"M32 10 52 20v24L32 54 12 44V20z\" fill=\"#fff\"/><path d=\"m12 20 20 10 20-10M32 30v24\" stroke=\"#f59e0b\" stroke-width=\"3.5\" fill=\"none\" stroke-linejoin=\"round\"/>"], "piket": ["#818cf8", "#3730a3", "<path d=\"M44 10 30 34\" stroke=\"#fff\" stroke-width=\"5.5\" stroke-linecap=\"round\"/><path d=\"M22 30h16l6 22H14z\" fill=\"#fff\"/><path d=\"M22 52l2-10M30 52v-10M38 52l-2-10\" stroke=\"#3730a3\" stroke-width=\"2.6\" stroke-linecap=\"round\"/>"], "cal": ["#f472b6", "#be185d", "<rect x=\"11\" y=\"15\" width=\"42\" height=\"38\" rx=\"9\" fill=\"#fff\"/><rect x=\"11\" y=\"15\" width=\"42\" height=\"11\" rx=\"5\" fill=\"#ffd1e8\"/><path d=\"M22 10v10M42 10v10\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M32 47c-9-6-11-9-11-12a5 5 0 0 1 11-2 5 5 0 0 1 11 2c0 3-2 6-11 12z\" fill=\"#ec4899\"/>"], "etsy": ["#fb7185", "#be123c", "<path d=\"M32 56S14 38 14 26a18 18 0 0 1 36 0c0 12-18 30-18 30z\" fill=\"#fff\"/><circle cx=\"32\" cy=\"26\" r=\"7\" fill=\"#e11d48\"/>"], "mutasi": ["#facc15", "#b45309", "<rect x=\"12\" y=\"34\" width=\"10\" height=\"18\" rx=\"3\" fill=\"#fff\"/><rect x=\"27\" y=\"24\" width=\"10\" height=\"28\" rx=\"3\" fill=\"#fff\"/><rect x=\"42\" y=\"12\" width=\"10\" height=\"40\" rx=\"3\" fill=\"#fff\"/>"], "jebi": ["#b6a8ff", "#ff7cc0", "<path d=\"M21 15v34M43 15v34M21 32h22\" stroke=\"#fff\" stroke-width=\"8\" fill=\"none\" stroke-linecap=\"round\"/>"], "klinik": ["#5cc4f2", "#1767a8", "<rect x=\"15\" y=\"12\" width=\"34\" height=\"42\" rx=\"7\" fill=\"#fff\"/><rect x=\"24\" y=\"8\" width=\"16\" height=\"9\" rx=\"3\" fill=\"#cfe9f8\"/><path d=\"M32 25v18M23 34h18\" stroke=\"#1e8ad0\" stroke-width=\"6\" stroke-linecap=\"round\"/>"], "shrink": ["#fdba74", "#db2777", "<rect x=\"22\" y=\"22\" width=\"20\" height=\"20\" rx=\"4\" fill=\"#fff\"/><path d=\"M10 10l9 9M54 10l-9 9M10 54l9-9M54 54l-9-9\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M19 12v7h-7M45 12v7h7M19 52v-7h-7M45 52v-7h7\" stroke=\"#fff\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"], "psdview": ["#7dd3fc", "#1e40af", "<path d=\"M16 10h22l10 10v34H16z\" fill=\"#fff\"/><path d=\"M22 38s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z\" fill=\"#1e40af\"/><circle cx=\"32\" cy=\"38\" r=\"3.2\" fill=\"#fff\"/><path d=\"M22 20h12M22 26h18\" stroke=\"#93c5fd\" stroke-width=\"3\" stroke-linecap=\"round\"/>"], "smooth": ["#a8e6cf", "#8f78e6", "<path d=\"M12 44c8-2 10-22 20-22s12 20 20 22\" stroke=\"#fff\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M12 52h40\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" opacity=\".6\"/>"], "modelview": ["#f0abfc", "#7e22ce", "<circle cx=\"32\" cy=\"30\" r=\"20\" fill=\"#fff\"/><circle cx=\"25\" cy=\"27\" r=\"3.5\" fill=\"#7e22ce\"/><circle cx=\"39\" cy=\"27\" r=\"3.5\" fill=\"#7e22ce\"/><path d=\"M24 36c4 5 12 5 16 0\" stroke=\"#7e22ce\" stroke-width=\"3.5\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M44 46l12 6-12 6z\" fill=\"#fff\"/>"]};
+let gid=0;
+const fsvg=k=>{const[a,b,d]=FAV[k],id='f'+(gid++);return `<svg viewBox="0 0 64 64" class="fv" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#${id})"/>${d}</svg>`};
+const svg=k=>{if(FAV[k])return fsvg(k);const[a,b,d]=IC[k]||IC.link,id='g'+(gid++);return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${d.replaceAll('url(#g)','url(#'+id+')')}</svg>`};
+
+const CATS=[['model','Model & rigging'],['team','Kantor & tim'],['biz','Studio & toko'],['me','Pribadi'],['own','Tambahanku']];
+/* kind: gh = buka GitHub di tab baru, off = file HTML dibuka di sini, web = tautan luar, claude = draf di claude.ai, plan = belum ada tautan */
+const BASE=[
+ {id:'pngkit',cat:'model',name:'PNGTuber Kit',ic:'pngtuber',items:[
+   {name:'PSD to PNGTuber+',ic:'pngtuber',kind:'gh',url:GH+'psd-to-pngtuber/',sub:'PSD ke PNG per layer + .save'},
+   {name:'Magenta Patch',ic:'magenta',kind:'gh',url:GH+'psd-to-pngtuber/magenta-patch/',sub:'Tambal area magenta'},
+   {name:'Part Cutter',ic:'cutter',kind:'gh',url:GH+'psd-to-pngtuber/part-cutter/',sub:'Potong part dari tanda kasar'},
+   {name:'Edge Smoother',ic:'smooth',kind:'off',url:'tools/edge-smoother.html',sub:'Haluskan tepi potongan PSD'},
+   {name:'PSD to Mouth Strip',ic:'mouth',kind:'off',url:'tools/mouth-strip.html',sub:'Strip mulut animasi'},
+   {name:'Model Preview',ic:'modelview',kind:'off',url:'tools/model-viewer.html',sub:'Cek .pngRemix / .save, rekam klip'}]},
+ {id:'psdview',cat:'model',name:'PSD Viewer',ic:'psdview',kind:'off',url:'tools/psd-viewer.html'},
+ {id:'emote',cat:'model',name:'Resize Emote',ic:'emote',kind:'off',url:'tools/resize-emote.html'},
+ {id:'rigdesk',cat:'model',name:'Rig Desk',ic:'rig',kind:'gh',url:GH+'rig-desk/'},
+ {id:'spine',cat:'model',name:'Spine Auto Rig',ic:'bone',kind:'plan'},
+ {id:'task',cat:'team',name:'Studio Task Hub',ic:'task',kind:'gh',url:GH+'studio-task-hub/'},
+ {id:'stok',cat:'team',name:'Stok Logistik',ic:'stok',kind:'gh',url:GH+'stok-logistik/'},
+ {id:'piket',cat:'team',name:'Penjadwal Piket',ic:'piket',kind:'gh',url:GH+'penjadwal-piket/'},
+ {id:'etsy',cat:'biz',name:'Etsy',ic:'etsy',items:[
+   {name:'Peta Toko Etsy',ic:'etsy',kind:'off',url:'tools/peta-etsy.html',sub:'Peta dan catatan toko'},
+   {name:'Klinik Listing Etsy',ic:'klinik',kind:'off',url:'tools/klinik-listing.html',sub:'Periksa satu listing'}]},
+ {id:'shrink',cat:'biz',name:'GIF Shrink',ic:'shrink',kind:'off',url:'tools/gif-shrink.html'},
+ {id:'mutasi',cat:'biz',name:'Mutasi ke Laporan',ic:'mutasi',kind:'off',url:'tools/mutasi-laporan.html'},
+ {id:'cal',cat:'me',name:'Calendar Journal',ic:'cal',kind:'gh',url:GH+'calendar-journal/'},
+];
+const SUB={gh:'.github',off:'.offline',web:'.web',claude:'.claude',plan:'.rencana',html:'.offline'};
+
+/* simpanan lokal */
+const LS='jebiWorks.v1';
+let st={hidden:['spine'],own:[]};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s)st={hidden:s.hidden||[],own:s.own||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+let db=null;
+const idb=new Promise(r=>{try{const q=indexedDB.open('jebiWorks',1);q.onupgradeneeded=()=>q.result.createObjectStore('html');q.onsuccess=()=>{db=q.result;r(db)};q.onerror=()=>r(null)}catch(e){r(null)}});
+const idbDo=(mode,fn)=>idb.then(d=>d&&new Promise((ok,no)=>{const t=d.transaction('html',mode),q=fn(t.objectStore('html'));q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https?:\/\//i.test(u||'');
+const $=id=>document.getElementById(id);
+const items=()=>BASE.concat(st.own.map(o=>({...o,cat:'own'})));
+const flat=()=>items().flatMap(p=>p.items?p.items:[p]);
+
+function tile(p){
+  const hid=st.hidden.includes(p.id);
+  const cls=`app${p.kind==='plan'?' off':''}${hid?' hid':''}`;
+  const sub=p.items?p.items.length+' alat':(p.note||SUB[p.kind]||'');
+  const inner=`<button class="eye" type="button" data-hide="${esc(p.id)}" aria-label="${hid?'Munculkan':'Sembunyikan'} ${esc(p.name)}">${hid?'+':'–'}</button><span class="ic">${svg(p.ic)}${p.items?`<span class="badge">${p.items.length}</span>`:''}</span><b>${esc(p.name)}</b><small>${esc(sub)}</small>`;
+  if(p.cat!=='own'&&(p.kind==='gh'||p.kind==='web'||p.kind==='claude')&&okUrl(p.url))return `<a class="${cls}" href="${esc(p.url)}" target="_blank" rel="noopener">${inner}</a>`;
+  return `<div class="${cls}" role="button" tabindex="0" data-open="${esc(p.id)}">${inner}</div>`;
+}
+function render(){
+  const q=$('q').value.trim().toLowerCase(),all=items();
+  const f=flat();
+  $('nGh').textContent=f.filter(x=>x.kind==='gh').length;
+  $('nOff').textContent=f.filter(x=>x.kind==='off'||x.kind==='html').length;
+  $('nHid').textContent=st.hidden.length;
+  const match=p=>!q||(p.name+' '+(p.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(q);
+  $('list').innerHTML=CATS.map(([c,n])=>{
+    const l=all.filter(p=>p.cat===c&&match(p));
+    const vis=l.filter(p=>!st.hidden.includes(p.id));
+    if(!l.length||(!vis.length&&!$('main').classList.contains('showhid')))return '';
+    return `<section class="grp"><h2>${esc(n)}<span>${vis.length}</span></h2><div class="grid">${l.map(tile).join('')}</div></section>`;
+  }).join('')||'<p class="empty">Tidak ada alat yang cocok.</p>';
+}
+
+/* buka */
+const sheet=$('sheet'),box=$('sheetBox');
+function openSheet(html){box.innerHTML=html;sheet.classList.add('on');box.querySelector('button,a,input')?.focus()}
+function closeSheet(){sheet.classList.remove('on')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeView()}});
+
+let blobUrl='';
+async function openTool(t){
+  if(t.kind==='plan')return;
+  if(t.kind==='gh'||t.kind==='web'||t.kind==='claude'){window.open(t.url,'_blank','noopener');return}
+  let src=t.url;
+  if(t.kind==='html'){
+    let txt=null;try{txt=await idbDo('readonly',s=>s.get(t.id))}catch(e){}
+    if(!txt){openSheet(`<h3>${esc(t.name)}</h3><p class="sub">File ini tidak ditemukan di browser ini. Tambahkan lagi lewat tombol +.</p><button class="close" type="button" data-x>Tutup</button>`);return}
+    if(blobUrl)URL.revokeObjectURL(blobUrl);
+    src=blobUrl=URL.createObjectURL(new Blob([txt],{type:'text/html'}));
+  }
+  $('vTitle').textContent=t.name;$('vTab').href=src;$('vFrame').src=src;
+  closeSheet();$('viewer').classList.add('on');
+}
+function closeView(){$('viewer').classList.remove('on');$('vFrame').src='about:blank'}
+$('vClose').addEventListener('click',closeView);
+
+function openItem(id){
+  const p=items().find(x=>x.id===id);if(!p)return;
+  if(!p.items){
+    if(p.kind==='plan'){openSheet(`<h3>${esc(p.name)}</h3><p class="sub">${esc(p.note||'Masih rencana, belum ada tautan.')}</p><button class="close" type="button" data-x>Tutup</button>`);return}
+    if(p.cat==='own')return ownSheet(p);
+    return openTool(p);
+  }
+  openSheet(`<h3>${esc(p.name)}</h3><p class="sub">${p.items.length} alat dalam satu grup</p>${p.items.map((t,i)=>{
+    const body=`<span class="ic">${svg(t.ic)}</span><span><b>${esc(t.name)}</b><span>${esc(t.sub||'')} · ${esc(SUB[t.kind])}</span></span>`;
+    return (t.kind==='off')?`<button class="row" type="button" data-sub="${i}" data-p="${esc(p.id)}">${body}</button>`
+      :okUrl(t.url)?`<a class="row" href="${esc(t.url)}" target="_blank" rel="noopener">${body}</a>`:`<div class="row" style="opacity:.5;cursor:default">${body}</div>`;
+  }).join('')}<button class="close" type="button" data-x>Tutup</button>`);
+}
+function ownSheet(p){
+  openSheet(`<h3>${esc(p.name)}</h3><p class="sub">${p.kind==='html'?'File HTML tersimpan di browser ini':esc(p.url)}</p>
+  <button class="row" type="button" data-go="${esc(p.id)}"><span class="ic">${svg(p.ic)}</span><span><b>Buka</b><span>${p.kind==='html'?'Di dalam Hadi Works':'Di tab baru'}</span></span></button>
+  <div class="acts"><button type="button" data-del="${esc(p.id)}">Hapus</button><button type="button" data-x>Tutup</button></div>`);
+}
+box.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-x],[data-sub],[data-go],[data-del],[data-seg]');if(!t)return;
+  if(t.dataset.x!==undefined)return closeSheet();
+  if(t.dataset.sub){const p=items().find(x=>x.id===t.dataset.p);return openTool(p.items[+t.dataset.sub])}
+  if(t.dataset.go){const o=st.own.find(x=>x.id===t.dataset.go);return openTool(o)}
+  if(t.dataset.del){
+    if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Yakin hapus?';return}
+    const id=t.dataset.del;st.own=st.own.filter(x=>x.id!==id);st.hidden=st.hidden.filter(x=>x!==id);save();
+    try{await idbDo('readwrite',s=>s.delete(id))}catch(e){}
+    closeSheet();render();
+  }
+  if(t.dataset.seg){for(const b of box.querySelectorAll('[data-seg]'))b.setAttribute('aria-pressed',b===t);$('fUrlW').hidden=t.dataset.seg!=='link';$('fFileW').hidden=t.dataset.seg!=='html'}
+});
+
+$('list').addEventListener('click',e=>{
+  const h=e.target.closest('[data-hide]');
+  if(h){e.preventDefault();e.stopPropagation();const id=h.dataset.hide;st.hidden=st.hidden.includes(id)?st.hidden.filter(x=>x!==id):st.hidden.concat(id);save();render();return}
+  if($('main').classList.contains('edit')&&e.target.closest('a.app')){e.preventDefault();return}
+  const o=e.target.closest('[data-open]');if(o&&!$('main').classList.contains('edit'))openItem(o.dataset.open);
+});
+$('list').addEventListener('keydown',e=>{const o=e.target.closest('[data-open]');if(o&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openItem(o.dataset.open)}});
+
+/* atur */
+$('editBtn').addEventListener('click',()=>{const on=$('main').classList.toggle('edit');$('editBtn').setAttribute('aria-pressed',on);$('editBtn').textContent=on?'Selesai':'Atur';if(!on){$('main').classList.remove('showhid');$('showHid').checked=false;render()}});
+$('showHid').addEventListener('change',e=>{$('main').classList.toggle('showhid',e.target.checked);render()});
+$('q').addEventListener('input',render);
+
+/* tambah */
+$('addBtn').addEventListener('click',()=>{
+  openSheet(`<form class="f" id="addF"><h3>Tambah alat</h3><p class="sub">Tersimpan di browser ini saja.</p>
+  <div class="seg"><button type="button" data-seg="link" aria-pressed="true">Tautan</button><button type="button" data-seg="html" aria-pressed="false">File HTML</button></div>
+  <label for="fName">Nama</label><input id="fName" required>
+  <div id="fUrlW"><label for="fUrl">Alamat (misalnya GitHub Pages)</label><input id="fUrl" type="url" placeholder="https://"></div>
+  <div id="fFileW" hidden><label for="fFile">File HTML</label><input id="fFile" type="file" accept=".html,.htm,text/html"></div>
+  <div class="msg" id="fMsg"></div>
+  <div class="acts"><button type="button" data-x>Batal</button><button class="ok" type="submit">Simpan</button></div></form>`);
+  $('addF').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const html=box.querySelector('[data-seg=html]').getAttribute('aria-pressed')==='true';
+    const file=$('fFile').files[0];
+    const name=$('fName').value.trim()||(file?file.name.replace(/\.html?$/i,''):'');
+    if(!name){$('fMsg').textContent='Isi namanya dulu.';return}
+    const id='own-'+Date.now().toString(36);
+    if(html){
+      if(!file){$('fMsg').textContent='Pilih file HTML-nya.';return}
+      try{const txt=await file.text();await idbDo('readwrite',s=>s.put(txt,id))}catch(err){$('fMsg').textContent='Browser ini tidak bisa menyimpan file.';return}
+      if(!db){$('fMsg').textContent='Browser ini tidak bisa menyimpan file.';return}
+      st.own.push({id,name,ic:'html',kind:'html'});
+    }else{
+      const url=$('fUrl').value.trim();
+      if(!okUrl(url)){$('fMsg').textContent='Alamat harus diawali https://';return}
+      st.own.push({id,name,ic:'link',kind:'web',url});
+    }
+    save();closeSheet();render();
+  });
+});
+
+/* ekspor / impor: tautan, file HTML, dan ikon tersembunyi */
+const ioMsg=t=>{$('ioMsg').textContent=t};
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+$('expBtn').addEventListener('click',async()=>{
+  const files={};
+  for(const o of st.own)if(o.kind==='html'){try{const t=await idbDo('readonly',x=>x.get(o.id));if(t)files[o.id]=t}catch(e){}}
+  const data={app:'hadi-works',v:1,at:today(),hidden:st.hidden,own:st.own,files};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='hadi-works-cadangan-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  ioMsg(`Cadangan dibuat: ${st.own.length} alat tambahan, ${Object.keys(files).length} file HTML, ${st.hidden.length} ikon tersembunyi. Buka file itu lewat Impor cadangan di perangkat lain.`);
+});
+$('impIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let d;try{d=JSON.parse(await f.text())}catch(err){ioMsg('File ini tidak bisa dibaca.');return}
+  if(!d||!['hadi-works','jebi-works'].includes(d.app)||!Array.isArray(d.own)){ioMsg('File ini bukan cadangan Hadi Works.');return}
+  let n=0,fail=0;
+  for(const o of d.own){
+    if(!o||!o.id||!o.name)continue;
+    if(o.kind==='html'){const t=d.files&&d.files[o.id];if(!t){fail++;continue}try{await idbDo('readwrite',x=>x.put(t,o.id))}catch(err){fail++;continue}if(!db){fail++;continue}}
+    else if(!okUrl(o.url))continue;
+    const clean={id:String(o.id),name:String(o.name),ic:o.kind==='html'?'html':'link',kind:o.kind==='html'?'html':'web'};if(clean.kind==='web')clean.url=o.url;
+    const i=st.own.findIndex(x=>x.id===clean.id);if(i>=0)st.own[i]=clean;else st.own.push(clean);n++;
+  }
+  if(Array.isArray(d.hidden))st.hidden=[...new Set([...st.hidden,...d.hidden.map(String)])];
+  save();render();
+  ioMsg(`${n} alat dimasukkan${fail?`, ${fail} file HTML gagal disimpan di browser ini`:''}. Ikon tersembunyi ikut disamakan.`);
+});
+$('logoI').innerHTML=fsvg('jebi');
+render();
+}
+</script>
+</body>
+</html>
